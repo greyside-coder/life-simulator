@@ -1,0 +1,37 @@
+# Hayat: Türkiye 🇹🇷
+
+Türkiye'de geçen bir hayatı yıl yıl yaşadığın, basit ve eğlenceli bir tarayıcı oyunu.
+Kurulum gerekmez: `index.html` dosyasını tarayıcıda açman yeterli (telefonda da çalışır).
+
+## Nasıl oynanır
+
+- **＋ Yaş**: Bir yıl ilerler. O yıl başına gelenler günlüğe yazılır, bazen senden karar istenir.
+- **🎯 Aktivite**: Ders çalış, spor yap, iş ara, flört et, ev kirala, altın al... Her aktivite yılda bir kez yapılabilir.
+- **📋 Hayatım**: Eğitim, iş, konut, ilişki, çocuklar ve paranın özeti.
+
+Göstergeler: ❤️ Sağlık, 😊 Mutluluk, 🧠 Zekâ ve para (₺). Sağlık sıfırlanırsa ya da yaşlılık gelirse hayat biter,
+sonunda mezar taşın ve hayat puanın gösterilir. Oyun tarayıcına otomatik kaydedilir.
+
+## Hayat evreleri
+
+Doğum (rastgele şehir ve aile) → ilkokul → ortaokul → **LGS** → lise → **YKS** → üniversite ya da iş →
+**askerlik** (erkekler: git, bedelli ya da ertele) → **KPSS**, iş, terfi → kira, ev ve araba → flört, görücü usulü,
+**düğün** → çocuklar → **emeklilik** → yaşlılık.
+
+Yol boyunca 40'tan fazla rastgele olay var: bayram harçlığı, karne günü, Milli Piyango, deprem, kira artışı,
+dolar şoku, kayınvalide, düğün davetleri, dolandırıcılar, trafik cezası ve daha fazlası.
+
+## Ekonomi
+
+Bütün paralar oyunun içinde 2026 lirası cinsinden tutulur, ekranda o yılın enflasyonuyla gösterilir.
+Enflasyon her yıl değişir, TL birikim zamanla erir, altın dalgalanır. Fiyatlar 1000 katına çıkınca paradan
+3 sıfır atılır. Borç büyürse icra gelir.
+
+## Dosyalar
+
+- `veri.js`: Asgari ücret, kira, ev fiyatı, şehirler, meslekler, bölümler gibi bütün rakamlar. Güncellemek için burayı düzenle.
+- `olaylar.js`: Rastgele olaylar. Yeni olay eklemek için listeye bir satır eklemen yeterli.
+- `oyun.js`: Oyun motoru ve arayüz.
+- `index.html`: Sayfa ve görünüm.
+
+Rakamlar gerçeğe yakın tutulmaya çalışıldı ama yaklaşıktır.
