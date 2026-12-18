@@ -566,7 +566,7 @@ function sonEkrani() {
     <p>${esc(s.olumNedeni)}</p><ul>${ozet.map(o => `<li>${esc(o)}</li>`).join("")}</ul><p class="puan">Hayat puanın: <b>${puan}</b></p>`;
   $("modalSecenekler").innerHTML = `<button class="secenek ana" id="yeniden">Yeni bir hayata başla</button>`;
   $("modal").hidden = false;
-  $("yeniden").onclick = () => { localStorage.removeItem(KAYIT_ANAHTARI); ekranBaslangic(); };
+  $("yeniden").onclick = () => { try { localStorage.removeItem(KAYIT_ANAHTARI); } catch (e) { /* yok say */ } ekranBaslangic(); };
 }
 
 function mezarYazisi() {
@@ -633,7 +633,7 @@ function baslat() {
   $("panelKapat").onclick = panelKapat;
   $("panelIcerik").onclick = e => { const b = e.target.closest("[data-a]"); if (b) aktiviteYap(b.dataset.a); };
   $("modalSecenekler").onclick = e => { const b = e.target.closest("[data-i]"); if (b) kararVer(+b.dataset.i); };
-  $("menuBtn").onclick = () => { if (confirm("Bu hayatı bırakıp ana menüye dönmek istiyor musun? (Kayıt silinmez)")) ekranBaslangic(); };
+  $("menuBtn").onclick = () => { kaydet(); ekranBaslangic(); };
   ekranBaslangic();
 }
 
