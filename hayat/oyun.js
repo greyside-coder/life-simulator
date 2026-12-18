@@ -146,6 +146,9 @@ function okulIlerle() {
     s.diploma = s.lise === "meslek" ? "meslek" : "lise"; s.okul = null;
     log(`${LISELER.find(l => l.id === s.lise).ad}'nden mezun oldun.`, "onemli");
     s.kuyruk.push({ ozel: "yks" });
+  } else if (tur === "hazirlik") {
+    // Mezuna kalan öğrenci yıl sonunda YKS'ye yeniden girer (eski kayıtlarda takılı kalanlar da buradan devam eder)
+    s.okul = null; s.kuyruk.push({ ozel: "yks" });
   } else if (tur === "universite") {
     s.diploma = "universite"; s.bolum = s.okul.bolum; s.okul = null;
     if (s.konut === "yurt") s.konut = "aile";
