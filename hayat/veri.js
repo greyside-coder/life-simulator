@@ -104,3 +104,26 @@ const MESLEKLER = [
 ];
 
 const EGITIM_SIRASI = { yok: 0, ilkokul: 1, ortaokul: 2, lise: 3, meslek: 3, universite: 4 };
+
+// ── Siyaset (tamamen kurgusal; gerçek parti ya da kişi yoktur) ──
+// Genel seçimler 5 yılda bir (2028, 2033, ...), yerel seçimler 2029, 2034, ...
+// politika: enf = hedef enflasyona ek, maas = yıllık reel maaş değişimi,
+// issizlik = özel sektörde yıllık işten çıkarılma olasılığı, sosyal = düşük ücret ve emekliye ek artış
+const GENEL_SECIM_ILK = 2028;
+const YEREL_SECIM_ILK = 2029;
+const ITTIFAKLAR = [
+  { id: "gok", ad: "Gök İttifakı", vaat: "büyüme ve yatırım: düşük faiz, yeni yollar ve fabrikalar",
+    politika: { enf: 0.08, maas: 0.02, issizlik: 0.01, sosyal: 0 } },
+  { id: "cinar", ad: "Çınar İttifakı", vaat: "fiyat istikrarı: sıkı bütçe ve enflasyonla mücadele",
+    politika: { enf: -0.05, maas: -0.01, issizlik: 0.04, sosyal: 0 } },
+  { id: "marti", ad: "Martı İttifakı", vaat: "sosyal devlet: asgari ücret, emekli ve öğrenci desteği",
+    politika: { enf: 0.03, maas: 0.005, issizlik: 0.02, sosyal: 0.04 } },
+];
+
+// Yaşa göre kitaplar
+const KITAPLAR = [
+  { yas: 7, liste: ["Keloğlan masalları", "Nasreddin Hoca fıkraları", "Resimli bir hayvan ansiklopedisi", "Küçük Prens"] },
+  { yas: 11, liste: ["Ömer Seyfettin hikâyeleri", "Define Adası", "Kaşağı", "Pal Sokağı Çocukları"] },
+  { yas: 15, liste: ["Çalıkuşu", "Sefiller", "Kuyucaklı Yusuf", "Sait Faik'in öykülerini"] },
+  { yas: 18, liste: ["Tutunamayanlar", "İnce Memed", "Kürk Mantolu Madonna", "Saatleri Ayarlama Enstitüsü", "Aziz Nesin'in öykülerini"] },
+];

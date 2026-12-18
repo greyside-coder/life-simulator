@@ -21,6 +21,13 @@ Doğum (rastgele şehir ve aile) → ilkokul → ortaokul → **LGS** → lise �
 Yol boyunca 40'tan fazla rastgele olay var: bayram harçlığı, karne günü, Milli Piyango, deprem, kira artışı,
 dolar şoku, kayınvalide, düğün davetleri, dolandırıcılar, trafik cezası ve daha fazlası.
 
+## Seçimler ve hükümet
+
+Her 5 yılda bir genel seçim (2028, 2033, ...) ve yerel seçim (2029, 2034, ...) yapılır. 18 yaşından sonra oy
+kullanabilirsin ama sonucu tek başına belirleyemezsin. Kazanan ittifakın politikası enflasyonu, maaş artışlarını ve
+işsizliği etkiler; hükümet yıl içinde senin kontrolünde olmayan kararlar da alır (emeklilik yaşı, kira sınırı,
+zamlar, memur alımı...). İttifaklar tamamen kurgusaldır, gerçek parti ya da kişileri temsil etmez.
+
 ## Ekonomi
 
 Bütün paralar oyunun içinde 2026 lirası cinsinden tutulur, ekranda o yılın enflasyonuyla gösterilir.
@@ -31,6 +38,7 @@ Enflasyon her yıl değişir, TL birikim zamanla erir, altın dalgalanır. Fiyat
 
 - `veri.js`: Asgari ücret, kira, ev fiyatı, şehirler, meslekler, bölümler gibi bütün rakamlar. Güncellemek için burayı düzenle.
 - `olaylar.js`: Rastgele olaylar. Yeni olay eklemek için listeye bir satır eklemen yeterli.
+- `siyaset.js`: Seçimler ve hükümet kararları.
 - `oyun.js`: Oyun motoru ve arayüz.
 - `index.html`: Sayfa ve görünüm.
 

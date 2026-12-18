@@ -61,7 +61,7 @@ const OLAYLAR = [
     if (s.konut === "evSahibi" && sans(0.25)) { para(s, -s.evDegeri * 0.1); deg(s, "saglik", -5); return "Şiddetli bir deprem oldu. Evinde hasar var, onarım için para harcadın."; }
     return "Gece deprem oldu. Sabaha kadar sokakta bekledin, çok korktun.";
   } },
-  { id: "kiraArtis", yas: [18, 90], p: 0.35, kosul: s => s.konut === "kira", metin: "Ev sahibi aradı: 'Kirayı artırmam lazım, piyasa böyle.'", secenekler: [
+  { id: "kiraArtis", yas: [18, 90], p: 0.35, kosul: s => s.konut === "kira" && !(s.kiraSinirYil >= yil(s)), metin: "Ev sahibi aradı: 'Kirayı artırmam lazım, piyasa böyle.'", secenekler: [
     { t: "Kabul et", f: s => { s.kira *= 1.15; deg(s, "mutluluk", -3); return "Kiran arttı. Ne yapalım, taşınmak daha pahalı."; } },
     { t: "Pazarlık yap", f: s => sans(0.5) ? (s.kira *= 1.05, "Pazarlık işe yaradı, kira az arttı.") : (s.kira *= 1.2, deg(s, "mutluluk", -6), "Ev sahibi sinirlendi, daha da fazla artırdı.") },
     { t: "Taşın", f: s => { para(s, -s.kira * 3); s.kira = AYAR.bazKira * s.sehir.kira * rnd(85, 110) / 100; deg(s, "mutluluk", -4); return "Nakliye, depozito, komisyon... Taşınmak pahalıya patladı ama yeni evin fena değil."; } },
@@ -114,6 +114,7 @@ const OLAYLAR = [
   { id: "dolarSok", yas: [0, 100], p: 0.06, f: s => {
     s.enflasyon += 0.15; s.endeks *= 1.1;
     if (s.altin > 0) { s.altin *= 1.2; return "Kurlar bir gecede fırladı! Neyse ki altının değer kazandı."; }
+    if (s.yas < 12) return "Kurlar bir gecede fırladı. Akşam yemeğinde annenle baban hep bunu konuştu.";
     deg(s, "mutluluk", -4); return "Kurlar bir gecede fırladı! Market fiyatları yine değişti.";
   } },
   { id: "kurban", yas: [5, 90], p: 0.2, f: s => { deg(s, "mutluluk", 4); return "Bayramda büyükleri ziyaret ettin, baklavaya doydun."; } },
