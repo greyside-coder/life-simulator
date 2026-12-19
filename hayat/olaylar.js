@@ -49,6 +49,10 @@ const OLAYLAR = [
     { t: "Ailene ısrar et", f: s => s.aile.seviye <= 2 && sans(0.6) ? (deg(s, "mutluluk", -5), "Ailen 'Şu an alamayız evladım' dedi. Biraz buruldun.") : (deg(s, "mutluluk", 8), deg(s, "zeka", -2), "Telefonun oldu! Gece geç saate kadar video izliyorsun.") },
     { t: "Boş ver", f: s => { deg(s, "zeka", 2); return "Telefon yerine kitap okudun."; } },
   ] },
+  { id: "sigara", yas: [14, 30], p: 0.12, tek: true, kosul: s => !s.sigara, metin: "Arkadaşların sigara uzatıyor: 'Bir tane içmekle bir şey olmaz.'", secenekler: [
+    { t: "Yak bir tane", f: s => { s.sigara = true; deg(s, "mutluluk", 2); return "Öksürerek de olsa içtin. Kısa sürede alışkanlık oldu."; } },
+    { t: "Hayır, teşekkürler", f: s => { deg(s, "saglik", 1); return "Reddettin. Ciğerlerin sana teşekkür ediyor."; } },
+  ] },
   { id: "ilkAsk", yas: [13, 17], p: 0.2, tek: true, metin: "Sınıftaki birine karşı kalbin pır pır ediyor.", secenekler: [
     { t: "Açıl", f: s => sans(0.5) ? (deg(s, "mutluluk", 12), "O da senden hoşlanıyormuş! Teneffüslerde birlikte simit yiyorsunuz.") : (deg(s, "mutluluk", -8), "'Seni arkadaş olarak görüyorum' dedi. Kalbin kırıldı.") },
     { t: "Sakla", f: s => "Kimseye söylemedin. Yıllar sonra hâlâ aklına geliyor." },
@@ -132,7 +136,6 @@ const OLAYLAR = [
   { id: "gripSalgin", yas: [0, 100], p: 0.12, f: s => { deg(s, "saglik", -5); return "Grip salgınında sen de yattın. Ihlamur ve nane limonla atlattın."; } },
   { id: "belFitigi", yas: [30, 70], p: 0.06, tek: true, f: s => { deg(s, "saglik", -10); deg(s, "mutluluk", -4); return "Bel fıtığı oldun. Doktor 'Ağır kaldırma' dedi."; } },
   { id: "tansiyon", yas: [45, 100], p: 0.08, tek: true, f: s => { deg(s, "saglik", -8); return "Tansiyonun çıktı. Artık tuzu azaltman lazım."; } },
-  { id: "kalp", yas: [55, 100], p: 0.04, f: s => { deg(s, "saglik", -25); return "Kalp krizi geçirdin! Hızlı müdahale ile kurtuldun."; } },
   { id: "tavla", yas: [55, 100], p: 0.25, kosul: s => s.emekli, f: s => { deg(s, "mutluluk", 5); return "Kahvehanede tavla turnuvasını kazandın. Mahallenin şampiyonusun."; } },
   { id: "baskaSehir", yas: [23, 55], p: 0.08, kosul: s => s.is && !s.is.kendi && s.konut !== "evSahibi", metin: "Başka bir şehirden %30 daha yüksek maaşla iş teklifi geldi.", secenekler: [
     { t: "Kabul et, taşın", f: s => { const yeni = sec(SEHIRLER.filter(x => x.ad !== s.sehir.ad)); s.sehir = yeni; s.is.maas *= 1.3; para(s, -60000); deg(s, "mutluluk", -2);

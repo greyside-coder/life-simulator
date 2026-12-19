@@ -75,6 +75,8 @@ function yasIlerlet() {
   ekonomi();
   siyasetYili(s);
   yasHalleri();
+  hastalikYili();
+  siyasiKariyerYili(s);
   okulIlerle();
   isYili();
   iliskiYili();
@@ -104,9 +106,11 @@ function yasHalleri() {
   const y = s.yas;
   if (y < 30) deg(s, "saglik", rnd(0, 2));
   else if (y < 45) deg(s, "saglik", rnd(-1, 1));
-  else if (y < 60) deg(s, "saglik", -rnd(0, 2));
-  else if (y < 75) deg(s, "saglik", -rnd(1, 4));
-  else deg(s, "saglik", -rnd(2, 6));
+  else if (y < 60) deg(s, "saglik", -rnd(0, 1));
+  else if (y < 75) deg(s, "saglik", -rnd(0, 2));
+  else deg(s, "saglik", -rnd(1, 3));
+  if (s.saglik < 50 && !(s.hastaliklar || []).length && y < 70) deg(s, "saglik", 1);
+  if (s.sigara && y >= 30) deg(s, "saglik", -1);
   if (s.mutluluk < 55) deg(s, "mutluluk", 1); else if (s.mutluluk > 75) deg(s, "mutluluk", -1);
   if (y > 68) deg(s, "zeka", -rnd(0, 2));
   if (s.evcil) { deg(s, "mutluluk", 1); if (sans(0.06)) { log(`${s.evcil} yaşlandı ve aranızdan ayrıldı. Çok üzüldün.`, "kotu"); s.evcil = null; deg(s, "mutluluk", -8); } }
@@ -178,7 +182,7 @@ function isYili() {
   is.kidem++; s.hizmetYili++;
   if (is.kendi) {
     is.maas *= 1 + rnd(-25, 30) / 100;
-    if (is.maas < AYAR.asgariUcret * 0.4 || sans(0.06)) { log(`${is.ad} olarak işlettiğin yer battı. Dükkânı devretmek zorunda kaldın.`, "kotu"); isiBirak(s); deg(s, "mutluluk", -15); return; }
+    if (is.maas < AYAR.asgariUcret * 0.4 || sans(0.06 / (is.sube || 1) * (is.guvenli ? 0.6 : 1))) { log(`${is.ad} olarak işlettiğin yer battı. Dükkânı devretmek zorunda kaldın.`, "kotu"); isiBirak(s); deg(s, "mutluluk", -15); return; }
     if (sans(0.15)) log(`${is.ad}: bu yıl işler ${is.maas > AYAR.asgariUcret * 2 ? "çok iyi gitti, müşteri kapıdan taşıyor" : "durgundu, kira ve vergiyi zor çıkardın"}.`);
     return;
   }
@@ -192,7 +196,7 @@ function isYili() {
     log(`Terfi aldın! Artık "Kıdemli ${is.ad}" olarak çalışıyorsun.`, "iyi");
   }
   const m = MESLEKLER.find(x => x.ad === is.ad) || {};
-  if (m.saglik) deg(s, "saglik", m.saglik);
+  if (m.saglik && sans(0.5)) deg(s, "saglik", m.saglik);
   if (m.mutluluk) deg(s, "mutluluk", m.mutluluk);
   if (is.performans < 15 && !is.memur && sans(0.5)) { isiBirak(s); deg(s, "mutluluk", -10); log("Performansın düşük bulundu, işten çıkarıldın.", "kotu"); }
 }
@@ -207,6 +211,10 @@ function iliskiYili() {
   if (s.es) {
     s.es.iliski = sinirla(s.es.iliski + rnd(-6, 4));
     s.es.maas *= 1 + rnd(-3, 3) / 100 + hukumet(s).politika.maas;
+    if (sans(olumOlasiligi(s.yas + (s.es.yasFark || 0), 60))) {
+      log(`Eşin ${s.es.ad} ${s.yas + (s.es.yasFark || 0)} yaşında hayatını kaybetti. Yasın uzun sürdü.`, "kotu");
+      deg(s, "mutluluk", -25); s.dul = true; s.es = null; return;
+    }
     if (s.yas + (s.es.yasFark || 0) >= 62 && s.es.meslek !== "Emekli" && s.es.maas > 0) { s.es.meslek = "Emekli"; s.es.maas *= 0.7; log(`Eşin ${s.es.ad} emekli oldu.`); }
     if (s.es.iliski < 10) {
       log(`${s.es.ad} boşanmak istedi. Mahkeme kararıyla boşandınız.`, "kotu");
@@ -239,6 +247,7 @@ function aylikGelirGider() {
   let gelir = 0, gider = 0;
   if (s.is) gelir += s.is.maas;
   if (s.emekli) gelir += s.emekliMaas;
+  if (s.siyaset) gelir += s.siyaset.maas || 0;
   if (s.es) gelir += s.es.maas;
   if (s.okul && s.okul.tur === "universite") gelir += AYAR.kykBurs;
   const kisi = (s.es ? 1.6 : 1) * (s.faturaCarpani || 1);
@@ -278,16 +287,11 @@ function rastgeleOlaylar() {
   }
 }
 
-function olumOlasiligi(yas, saglik) {
-  if (yas < 60) return 0.0008;
-  return Math.pow((yas - 60) / 40, 3) * (1.6 - saglik / 100);
-}
-
 function olumKontrol(yilSonu = false) {
   if (s.olu) return;
   let neden = "";
   if (s.saglik <= 0) neden = "Sağlığın tükendi, hastalığına yenik düştün.";
-  else if (yilSonu && sans(olumOlasiligi(s.yas, s.saglik))) neden = s.yas >= 75 ? "Uykunda, huzur içinde hayata gözlerini yumdun." : sec(["Ani bir kalp krizi geçirdin.", "Talihsiz bir kazada hayatını kaybettin."]);
+  else if (yilSonu && sans(olumOlasiligi(s.yas, s.saglik))) neden = s.yas >= 70 ? sec(["Uykunda, huzur içinde hayata gözlerini yumdun.", "Yaşlılığa bağlı organ yetmezliğinden hayatını kaybettin.", "Zatürre oldun ve yaşlı bedenin dayanamadı."]) : s.yas < 1 ? "Bebekken ağır bir enfeksiyon geçirdin ve kurtarılamadın." : sec(["Ani bir kalp krizi geçirdin.", "Talihsiz bir trafik kazasında hayatını kaybettin.", "Bir iş kazasında hayatını kaybettin.", "Beyin kanaması geçirdin."]);
   if (neden) { s.olu = true; s.olumNedeni = neden; s.kuyruk = []; log(neden, "kotu"); }
 }
 
@@ -372,6 +376,28 @@ const OZEL = {
         return s.yas < 18 ? `${k.ad} ile çıkmaya başladınız!` : `${k.ad} ile buluştunuz ve sevgili oldunuz!`;
       } })).concat([{ t: "Hiçbiri, şimdilik yalnızım", f: () => { s.adaylar = null; return "Kimseye yazmadın. Bekârlığın tadını çıkarıyorsun."; } }]) };
   },
+  tedavi: k => tedaviKarari(k),
+  skandal: () => skandalKarari(),
+  partiyeKatil: () => ({ baslik: "Siyasete gir", metin: "Hangi ittifakın il teşkilatına üye olacaksın?", secenekler: ITTIFAKLAR.map(x => ({
+    t: `${x.ad}: ${x.vaat}`, f: () => { s.siyaset = { parti: x.id, itibar: 10, makam: "uye", maas: 0 }; deg(s, "mutluluk", 4); return `${x.ad} il teşkilatına üye oldun. Rozetini yakana taktın.`; } }))
+    .concat([{ t: "Vazgeç", f: () => "Siyasete girmekten vazgeçtin." }]) }),
+  isBuyut: () => {
+    const is = s.is, sube = is.sube || 1;
+    const subeBedel = AYAR.asgariUcret * 25 * sube;
+    return { baslik: "İşini büyüt", metin: `${is.ad}${sube > 1 ? ` (${sube} şube)` : ""} · aylık kazanç ${tl(s, is.maas)}. Ne yapmak istersin?`, secenekler: [
+      { t: `Yeni şube aç (${tl(s, subeBedel)})`, f: () => {
+        if (s.para < subeBedel) return "Yeni şube için paran yetmiyor. Bankadan kredi de çıkmadı.";
+        para(s, -subeBedel);
+        if (!sans(0.65)) { deg(s, "mutluluk", -8); return "Yeni şube tutmadı, birkaç ay sonra kapatmak zorunda kaldın. Yatırım boşa gitti."; }
+        is.sube = sube + 1; is.maas *= 1.6; deg(s, "mutluluk", 10);
+        return `${is.sube}. şubeni açtın! ${is.sube >= 5 ? "Artık bir zincirin sahibisin, gazeteler seninle röportaj yapıyor." : "İşler büyüyor."}`;
+      } },
+      { t: `Yeni çalışan al (${tl(s, AYAR.asgariUcret * 6)})`, f: () => { para(s, -AYAR.asgariUcret * 6); is.maas *= 1.12; is.guvenli = true; return "Yeni bir çalışan aldın. İşler daha düzenli, batma riskin azaldı."; } },
+      { t: `Reklam ver (${tl(s, AYAR.asgariUcret * 2)})`, f: () => { para(s, -AYAR.asgariUcret * 2); if (sans(0.6)) { is.maas *= 1.15; return "Sosyal medya reklamın tuttu, müşterilerin arttı."; } return "Reklama para döktün ama kimse fark etmedi."; } },
+      { t: `İşini sat (yaklaşık ${tl(s, is.maas * 30 * sube)})`, f: () => { const m = is.maas * 30 * sube * rnd(70, 120) / 100; para(s, m); isiBirak(s); deg(s, "mutluluk", 5); return `İşini ${tl(s, m)} karşılığında sattın.`; } },
+      { t: "Vazgeç", f: () => "Şimdilik bir şey değiştirmedin." },
+    ] };
+  },
   evcil: () => ({ baslik: "Evcil hayvan", metin: "Hangisini sahipleneceksin?", secenekler: [
     { t: "Barınaktan bir köpek", f: () => { s.evcil = `Köpek (${sec(["Karabaş", "Paşa", "Zeytin", "Duman"])})`; deg(s, "mutluluk", 8); deg(s, "saglik", 2); return `${s.evcil} artık ailenin bir parçası. Her sabah yürüyüşe çıkıyorsunuz.`; } },
     { t: "Sokaktan bir kedi", f: () => { s.evcil = `Kedi (${sec(["Pamuk", "Tarçın", "Boncuk", "Duman"])})`; deg(s, "mutluluk", 8); return `${s.evcil} evin yeni patronu oldu.`; } },
@@ -379,7 +405,8 @@ const OZEL = {
     { t: "Vazgeç", f: () => "Şimdilik hayvan sahiplenmedin." },
   ] }),
   secim: () => ({ baslik: "Genel seçim günü 🗳️", metin: `${yil(s)} genel seçimi var. Şu an iktidarda ${hukumet(s).ad}. Kime oy vereceksin?`,
-    secenekler: ITTIFAKLAR.map(x => ({ t: `${x.ad}: ${x.vaat}`, f: () => secimSonucuYaz(s, x.id) }))
+    secenekler: (s.siyaset && (s.siyaset.itibar >= 45 || ["vekil", "bakan"].includes(s.siyaset.makam)) ? [{ t: `🏛️ ${partiAdi(s.siyaset.parti)} listesinden milletvekili adayı ol (itibar ${s.siyaset.itibar})`, f: () => genelSecimAdayligi(s) }] : [])
+      .concat(ITTIFAKLAR.map(x => ({ t: `${x.ad}: ${x.vaat}`, f: () => { if (s.siyaset && ["vekil", "bakan"].includes(s.siyaset.makam)) { makamVer(s, "uye"); return secimSonucuYaz(s, x.id) + " Bu dönem aday olmadığın için meclisten ayrıldın."; } return secimSonucuYaz(s, x.id); } })))
       .concat([{ t: "Sandığa gitme", f: () => secimSonucuYaz(s, null) + " Sen bu sefer sandığa gitmedin." }]) }),
   yerelSecim: () => {
     const proje = sec(["yeni bir metro hattı", "büyük bir park", "ücretsiz kreşler", "sahil düzenlemesi", "yeni bir spor salonu"]);
@@ -391,11 +418,16 @@ const OZEL = {
       if (oy && oy === kazanan) deg(s, "mutluluk", 2);
       return m;
     };
-    return { baslik: "Yerel seçim 🗳️", metin: `${bulunma(s.sehir.ad)} belediye başkanlığı seçimi var. Yeni aday ${proje} sözü veriyor.`, secenekler: [
-      { t: "Mevcut başkana oy ver", f: sonuc("mevcut") },
-      { t: "Yeni adaya oy ver", f: sonuc("yeni") },
-      { t: "Sandığa gitme", f: sonuc(null) },
-    ] };
+    const sy = s.siyaset;
+    const aday = sy && !["vekil", "bakan"].includes(sy.makam)
+      ? [sy.itibar >= 50 && { t: `🏛️ Belediye başkanlığına aday ol (itibar ${sy.itibar})`, f: () => yerelAdaylik(s, "baskan") },
+         sy.itibar >= 20 && { t: "🏛️ Belediye meclis üyeliğine aday ol", f: () => yerelAdaylik(s, "meclis") }].filter(Boolean) : [];
+    const gorevBitir = f => () => { if (sy && MAKAMLAR[sy.makam].yerel) { makamVer(s, "uye"); return f() + " Aday olmadığın için belediyedeki görevin sona erdi."; } return f(); };
+    return { baslik: "Yerel seçim 🗳️", metin: `${bulunma(s.sehir.ad)} belediye başkanlığı seçimi var. Yeni aday ${proje} sözü veriyor.`, secenekler: aday.concat([
+      { t: "Mevcut başkana oy ver", f: gorevBitir(sonuc("mevcut")) },
+      { t: "Yeni adaya oy ver", f: gorevBitir(sonuc("yeni")) },
+      { t: "Sandığa gitme", f: gorevBitir(sonuc(null)) },
+    ]) };
   },
   doktor: () => ({ baslik: "Doktor", metin: "Nereye gideceksin?", secenekler: [
     { t: "Devlet hastanesi (ücretsiz)", f: () => { deg(s, "saglik", rnd(2, 6)); return "MHRS'den randevu aldın, iki hafta bekledin ama tedavi oldun."; } },
@@ -507,7 +539,7 @@ const AKTIVITELER = [
     deg(s, "mutluluk", -4); return `KPSS'den ${puan} aldın, atanmak için yetmedi. Seneye tekrar dene.`;
   } },
   { id: "istifa", ikon: "🚪", ad: "İşi bırak", uygun: () => s.is, f: () => { const ad = s.is.ad, kendi = s.is.kendi; isiBirak(s); deg(s, "mutluluk", 3); return kendi ? `İşletmeni devrettin, artık ${ad} değilsin.` : `${ad} işinden istifa ettin. Patronun yüzüne kapıyı çarptın.`; } },
-  { id: "flort", ikon: "💘", ad: "Biriyle tanış", uygun: () => s.yas >= 16 && !s.es && !s.sevgili, f: () => {
+  { id: "flort", ikon: "💘", ad: "Biriyle tanış", uygun: () => s.yas >= 18 && !s.es && !s.sevgili, f: () => {
     s.adaylar = [yeniKisi(s), yeniKisi(s), yeniKisi(s)];
     for (const k of s.adaylar) k.ilgi = rnd(1, 3); // karşı tarafın sana ilgisi: 1 az, 3 çok
     s.kuyruk.unshift({ ozel: "flort" });
@@ -518,11 +550,23 @@ const AKTIVITELER = [
     s.kuyruk.unshift({ ozel: "dugun" });
   } },
   { id: "ayril", ikon: "💔", ad: "Ayrıl", uygun: () => s.sevgili, f: () => { const ad = s.sevgili.ad; s.sevgili = null; deg(s, "mutluluk", -4); return `${ad} ile ayrıldın.`; } },
-  { id: "cocuk", ikon: "👶", ad: "Çocuk sahibi ol", uygun: () => s.es && s.yas >= 20 && s.yas <= 46, f: () => {
+  { id: "cocuk", ikon: "👶", ad: "Çocuk sahibi ol", uygun: () => (s.es || s.sevgili) && s.yas >= 18 && s.yas <= 46 && s.cocuklar.length < 8, f: () => {
     if (!sans(0.6 / (1 + s.cocuklar.length * 0.4) * (s.yas > 38 ? 0.5 : 1))) return "Bu yıl olmadı. Belki seneye.";
     const c = yeniCocuk(s.zeka, s.yas, s.aile.seviye);
     s.cocuklar.push(c); deg(s, "mutluluk", 15);
-    return `${c.cinsiyet === "kadin" ? "Kızın" : "Oğlun"} ${c.ad} dünyaya geldi! Hoş geldin bebek.`;
+    let m = `${c.cinsiyet === "kadin" ? "Kızın" : "Oğlun"} ${c.ad} dünyaya geldi! Hoş geldin bebek.`;
+    if (!s.es && s.sevgili) {
+      if (sans(0.55)) { s.sevgili.iliski = sinirla(s.sevgili.iliski + 10); m += ` Evli değilsiniz ama ${s.sevgili.ad} ile çocuğu birlikte büyütmeye karar verdiniz. Mahallede biraz dedikodu oldu.`; }
+      else { m += ` ${s.sevgili.ad} sorumluluğu kaldıramadı ve ayrıldı. Çocuğunu tek başına büyüteceksin.`; s.sevgili = null; deg(s, "mutluluk", -8); }
+    }
+    return m;
+  } },
+  { id: "evlatEdin", ikon: "🤱", ad: "Evlat edin", uygun: () => s.yas >= 25 && s.yas <= 55 && s.para > 60000 && s.cocuklar.length < 8, f: () => {
+    if (!sans(0.5)) { para(s, -10000); return "Sosyal hizmetlere başvurdun. İnceleme sürüyor, bu yıl sonuç çıkmadı."; }
+    const yas = rnd(0, 6); const c = yeniCocuk(rnd(30, 70), s.yas - yas, s.aile.seviye); c.evlatlik = true;
+    if (yas >= 6) c.okul = { tur: "ilkokul", ad: "İlkokul", bitis: 10 };
+    para(s, -30000); s.cocuklar.push(c); deg(s, "mutluluk", 15);
+    return `Uzun bir sürecin ardından ${yas} yaşındaki ${c.ad} ailene katıldı. Artık evin neşesi o.`;
   } },
   { id: "bosan", ikon: "⚖️", ad: "Boşan", uygun: () => s.es, karar: "bosan" },
   { id: "kirala", ikon: "🔑", ad: "Ev kirala", uygun: () => s.yas >= 18 && (s.konut === "aile" || s.konut === "yurt"), f: () => {
@@ -549,6 +593,16 @@ const AKTIVITELER = [
     return "Yüksek lisansını bitirdin. Tez savunmasında elin ayağın titredi ama geçtin.";
   } },
   { id: "kendiIs", ikon: "🏪", ad: "Kendi işini kur", uygun: () => s.yas >= 21 && !s.is && !s.emekli && !s.okul && !s.askerde, karar: "kendiIs" },
+  { id: "isBuyut", ikon: "📈", ad: "İşini büyüt", uygun: () => s.is && s.is.kendi, karar: "isBuyut" },
+  { id: "siyaset", ikon: "🏛️", ad: "Siyasete gir", uygun: () => s.yas >= 21 && !s.siyaset, karar: "partiyeKatil" },
+  { id: "siyasiCalisma", ikon: "📣", ad: "Siyasi çalışma yap", uygun: () => s.siyaset, f: () => {
+    para(s, -5000); deg(s, "mutluluk", -1);
+    const art = rnd(4, 10) + Math.round((s.zeka - 50) / 10) + (s.dil ? 1 : 0);
+    s.siyaset.itibar = sinirla(s.siyaset.itibar + art);
+    return `${sec(["Mahalle mahalle dolaşıp esnafla çay içtin.", "Bir televizyon programında konuştun.", "Teşkilat kongresinde kürsüye çıktın.", "Pazar yerinde vatandaşları dinledin.", "Bir yardım kampanyası düzenledin."])} İtibarın ${art} puan arttı (${s.siyaset.itibar}).`;
+  } },
+  { id: "siyasettenCekil", ikon: "🚪", ad: "Siyaseti bırak", uygun: () => s.siyaset, f: () => { const ad = MAKAMLAR[s.siyaset.makam].ad; s.siyaset = null; return `Siyaseti bıraktın. ${ad !== "Parti üyesi" ? ad + " olarak son günündü." : ""}`; } },
+  { id: "sigaraBirak", ikon: "🚭", ad: "Sigarayı bırak", uygun: () => s.sigara, f: () => { if (sans(0.4)) { s.sigara = false; deg(s, "saglik", 5); return "Sigarayı bıraktın! Merdiven çıkarken artık nefes nefese kalmıyorsun."; } deg(s, "mutluluk", -3); return "Üç gün dayandın, sonra bir çayın yanında yine yaktın."; } },
   { id: "evcil", ikon: "🐾", ad: "Evcil hayvan sahiplen", uygun: () => s.yas >= 8 && !s.evcil, karar: "evcil" },
   { id: "cocukZaman", ikon: "🧸", ad: "Çocuklarınla vakit geçir", uygun: () => s.cocuklar.some(c => !c.olu && s.yas - c.dogum < 18), f: () => {
     for (const c of s.cocuklar) if (!c.olu && s.yas - c.dogum < 18) c.zeka = sinirla(c.zeka + 1);
@@ -580,7 +634,7 @@ const AKTIVITELER = [
 
 function aktiviteYap(id) {
   const a = AKTIVITELER.find(x => x.id === id);
-  if (!a || s.yapilan[id] || s.kuyruk.length || s.olu) return;
+  if (!a || !a.uygun() || s.yapilan[id] || s.kuyruk.length || s.olu) return;
   s.yapilan[id] = true;
   panelKapat();
   if (a.karar) s.kuyruk.unshift({ ozel: a.karar });
@@ -608,6 +662,7 @@ function yukle() {
     v.emeklilikDuzeltme = v.emeklilikDuzeltme || 0;
     v.faturaCarpani = v.faturaCarpani || 1;
     v.arabaCarpani = v.arabaCarpani || 1;
+    v.hastaliklar = v.hastaliklar || []; v.siyaset = v.siyaset || null;
     v.kusak = v.kusak || 1; v.soy = v.soy || []; v.dogumYili = v.dogumYili || AYAR.baslangicYili;
     kisiTamamla(v, v.es); kisiTamamla(v, v.sevgili);
     (v.cocuklar || []).forEach(cocukTamamla);
@@ -633,8 +688,9 @@ function avatar() {
 function durumSatiri() {
   if (s.askerde) return "Askerde 🪖";
   if (s.kuyruk.some(k => k.ozel === "lgs" || k.ozel === "yks")) return "Sınav sonucunu bekliyor";
+  if (s.siyaset && s.siyaset.makam !== "uye") return `${MAKAMLAR[s.siyaset.makam].ad} · ${partiAdi(s.siyaset.parti)}`;
   if (s.okul) return s.okul.tur === "universite" ? `Üniversite öğrencisi · ${s.okul.ad}` : s.okul.ad;
-  if (s.is) return `${s.is.unvan ? "Kıdemli " : ""}${s.is.ad} · ${tl(s, s.is.maas)}/ay`;
+  if (s.is) return `${s.is.unvan ? "Kıdemli " : ""}${s.is.ad}${s.is.sube > 1 ? ` (${s.is.sube} şube)` : ""} · ${tl(s, s.is.maas)}/ay`;
   if (s.emekli) return `Emekli · ${tl(s, s.emekliMaas)}/ay`;
   if (s.yas < 6) return "Çocuk";
   return s.yas < 18 ? "Okulu bıraktı" : "İşsiz";
@@ -683,7 +739,7 @@ function sonEkrani() {
     `${s.yas} yıl yaşadın (${s.dogumYili || AYAR.baslangicYili}–${yil(s)})${s.kusak > 1 ? `, ailenin ${s.kusak}. kuşağıydın` : ""}.`,
     `Eğitim: ${EGITIM_ADI[s.diploma]}${s.bolum ? " (" + BOLUMLER.find(b => b.id === s.bolum).ad + ")" : ""}`,
     `Çalışma hayatı: ${s.hizmetYili} yıl${s.emekli ? ", emekli oldu" : ""}`,
-    `Aile: ${s.es ? s.es.ad + " ile evli" : s.eskiEsler ? "Boşanmış" : "Bekâr"}, ${s.cocuklar.length} çocuk`,
+    `Aile: ${s.es ? s.es.ad + " ile evli" : s.dul ? "Dul" : s.eskiEsler ? "Boşanmış" : "Bekâr"}, ${s.cocuklar.length} çocuk`,
     `Geride bıraktığı servet: ${tl(s, net)}`,
   ];
   const puan = Math.round(s.yas * 2 + s.cocuklar.length * 15 + (s.es ? 20 : 0) + s.hizmetYili + Math.max(0, Math.log10(Math.max(1, net)) * 8) + s.mutluluk);
@@ -729,11 +785,14 @@ function panelAc(tur) {
       ["Eğitim", EGITIM_ADI[s.diploma] + (s.bolum ? " · " + BOLUMLER.find(b => b.id === s.bolum).ad : "")],
       ["Askerlik", { yok: "Yapılmadı", tamam: "Yapıldı", muaf: "-", gidiyor: "Askerde" }[s.askerlik]],
       ["KPSS", s.kpss ? "Geçti" : "-"],
+      ["Sağlık durumu", (s.hastaliklar || []).length ? s.hastaliklar.map(x => `${hastalikBul(x.id).ad}${x.kontrol ? " (kontrol altında)" : ""}`).join(", ") : "Kronik hastalık yok"],
+      ["Sigara", s.sigara ? "İçiyor" : "İçmiyor"],
+      ...(s.siyaset ? [["Siyaset", `${partiAdi(s.siyaset.parti)} · ${MAKAMLAR[s.siyaset.makam].ad} · itibar ${s.siyaset.itibar}`]] : []),
       ["Konut", konut],
       ["Araba / ehliyet", `${s.araba ? "Araba var" : "Araba yok"} · ${s.ehliyet ? "ehliyet var" : "ehliyet yok"}`],
       ["Beceriler", [s.dil && "İngilizce", s.yuksekLisans && "Yüksek lisans"].filter(Boolean).join(", ") || "-"],
       ...(s.evcil ? [["Evcil hayvan", s.evcil]] : []),
-      ["İlişki", s.es ? `${s.es.ad} (${s.yas + (s.es.yasFark || 0)}) ile evli · uyum %${s.es.iliski}` : s.sevgili ? `${s.sevgili.ad} (${s.yas + (s.sevgili.yasFark || 0)}) ile sevgili · uyum %${s.sevgili.iliski}` : "Bekâr"],
+      ["İlişki", s.es ? `${s.es.ad} (${s.yas + (s.es.yasFark || 0)}) ile evli · uyum %${s.es.iliski}` : s.sevgili ? `${s.sevgili.ad} (${s.yas + (s.sevgili.yasFark || 0)}) ile sevgili · uyum %${s.sevgili.iliski}` : s.dul ? "Dul" : "Bekâr"],
       ...(s.es || s.sevgili ? [[s.es ? "Eşin" : "Sevgilin", kisiOzet(s, s.es || s.sevgili)]] : []),
       ["Çocuklar", s.cocuklar.length ? "" : "-"],
       ...s.cocuklar.map(c => [`· ${c.ad} (${s.yas - c.dogum})`, cocukDurum(c, s.yas - c.dogum) || "-"]),

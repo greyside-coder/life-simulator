@@ -4,9 +4,15 @@
 // ── Sevgili ve eş ────────────────────────────────────────────
 function yeniKisi(st) {
   const cins = st.cinsiyet === "erkek" ? "kadin" : "erkek";
-  const yasFark = st.yas < 18 ? 0 : rnd(-4, 5);
-  const yas = st.yas + yasFark;
-  const aile = agirlikliSec(AILE_DURUMLARI);
+  // Çoğu ilişki akranlar arasında olur ama yaş farkı büyük ilişkiler de var; parası ya da
+  // makamı olanlar için büyük yaş farkı daha olası. Aday her zaman en az 18 yaşında.
+  const zengin = st.aile.seviye >= 5 || st.para > AYAR.asgariUcret * 200 || (st.is && st.is.maas > AYAR.asgariUcret * 4) || (st.siyaset && st.siyaset.makam !== "uye");
+  let yasFark = rnd(-4, 5);
+  if (st.yas >= 18 && sans(zengin ? 0.5 : 0.25)) yasFark = (sans(zengin ? 0.7 : 0.5) ? -1 : 1) * rnd(6, 22);
+  const yas = Math.max(18, Math.min(85, st.yas + yasFark));
+  yasFark = yas - st.yas;
+  // Yaşça çok büyük adaylar daha çok varlıklı ailelerden ya da iyi işlerden gelir
+  const aile = yasFark >= 10 && sans(0.5) ? sec(AILE_DURUMLARI.filter(a => a.seviye >= 3)) : agirlikliSec(AILE_DURUMLARI);
   let meslek = "Öğrenci", maas = 0;
   if (yas >= 22 || (yas >= 18 && sans(0.5))) {
     if (sans(0.22)) meslek = cins === "kadin" && sans(0.6) ? "Ev hanımı" : "İş arıyor";

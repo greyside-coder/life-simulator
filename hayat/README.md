@@ -21,9 +21,21 @@ Doğum (rastgele ya da seçilen şehir ve aile: yoksul, çiftçi, işçi, memur,
 Yol boyunca 40'tan fazla rastgele olay var: bayram harçlığı, karne günü, Milli Piyango, deprem, kira artışı,
 dolar şoku, kayınvalide, düğün davetleri, dolandırıcılar, trafik cezası ve daha fazlası.
 
+## Sağlık ve ölüm
+
+Herkes 80-90 yaşında ölmez. Kanser, kalp hastalığı, şeker, felç, Alzheimer ve depresyon yaşa, sigaraya ve genel
+sağlığa göre ortaya çıkabilir; devlet ya da özel hastanede tedavi olmayı seçersin. Kazalar ve ani ölümler de var.
+Testlerde ortalama ömür 73 civarı, ölümlerin onda biri 52 yaşından önce, onda biri 90 yaşından sonra.
+
+## Kendi işin ve siyaset
+
+Kendi işini kurduktan sonra şube açabilir, çalışan alabilir, reklam verebilir ya da işini satabilirsin.
+Siyasete girip bir ittifaka üye olabilir, itibar kazanıp belediye meclis üyeliğine, belediye başkanlığına ve
+milletvekilliğine aday olabilir; iktidara gelen tarafta yeterince itibarın varsa bakan bile olabilirsin.
+
 ## Aile ve kuşaklar
 
-Sevgilinin ve eşinin yaşı, mesleği, maaşı, ailesi ve birikimi görünür; evlenince birikimler birleşir. Çocukların
+Sevgilinin ve eşinin yaşı, mesleği, maaşı, ailesi ve birikimi görünür; evlenince birikimler birleşir. Tanışma ekranında üç yetişkin aday arasından seçersin; akranlar en olasıdır ama büyük yaş farkları da olur, paran ya da makamın varsa daha da sık. Evlenmeden de çocuk sahibi olabilir ya da evlat edinebilirsin. Çocukların
 kendi hayatlarını yaşar: okula gider, LGS ve YKS'ye girer, meslek edinir, evlenir ve torun verir. Öldüğünde son
 ekranda çocuklarının durumunu görürsün ve birini seçip oyuna onunla devam edebilirsin; miras çocuklar ve eş
 arasında paylaşılır, torunlar yeni karakterin çocukları olur.
@@ -46,6 +58,7 @@ Enflasyon her yıl değişir, TL birikim zamanla erir, altın dalgalanır. Fiyat
 - `veri.js`: Asgari ücret, kira, ev fiyatı, şehirler, meslekler, bölümler gibi bütün rakamlar. Güncellemek için burayı düzenle.
 - `olaylar.js`: Rastgele olaylar. Yeni olay eklemek için listeye bir satır eklemen yeterli.
 - `siyaset.js`: Seçimler ve hükümet kararları.
+- `saglik.js`: Hastalıklar, tedavi ve ölüm olasılığı.
 - `nesil.js`: Sevgili ve eş bilgileri, çocukların hayatı ve çocukla devam etme.
 - `oyun.js`: Oyun motoru ve arayüz.
 - `index.html`: Sayfa ve görünüm.
