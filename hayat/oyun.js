@@ -360,6 +360,18 @@ const OZEL = {
         deg(s, "mutluluk", 8); return x.metin;
       } })).concat([{ t: "Vazgeç", f: () => "Kendi işini kurmaktan şimdilik vazgeçtin." }]) };
   },
+  flort: () => {
+    const ilgiYazi = ["", "😐 pek ilgilenmiyor gibi", "🙂 sana sıcak bakıyor", "😍 gözü sende"];
+    const yer = s.yas < 18 ? "Okulda" : sec(["Bir arkadaş doğum gününde", "Tanışma uygulamasında", "İş yerinde", "Bir düğünde", "Spor salonunda"]);
+    return { baslik: "Biriyle tanış 💘", metin: `${yer} üç kişiyle tanıştın. Hangisine yazmak istersin?`, secenekler: (s.adaylar || []).map(k => ({
+      t: `${k.ad}, ${kisiOzet(s, k)} · ${ilgiYazi[k.ilgi || 2]}`,
+      f: () => {
+        s.adaylar = null;
+        if (!sans(0.15 + (k.ilgi || 2) * 0.22 + s.mutluluk / 500)) { deg(s, "mutluluk", -3); return `${k.ad} mesajını görüp cevap vermedi. Kalbin biraz kırıldı.`; }
+        s.sevgili = k; k.iliski = 35 + (k.ilgi || 2) * 8; deg(s, "mutluluk", 8);
+        return s.yas < 18 ? `${k.ad} ile çıkmaya başladınız!` : `${k.ad} ile buluştunuz ve sevgili oldunuz!`;
+      } })).concat([{ t: "Hiçbiri, şimdilik yalnızım", f: () => { s.adaylar = null; return "Kimseye yazmadın. Bekârlığın tadını çıkarıyorsun."; } }]) };
+  },
   evcil: () => ({ baslik: "Evcil hayvan", metin: "Hangisini sahipleneceksin?", secenekler: [
     { t: "Barınaktan bir köpek", f: () => { s.evcil = `Köpek (${sec(["Karabaş", "Paşa", "Zeytin", "Duman"])})`; deg(s, "mutluluk", 8); deg(s, "saglik", 2); return `${s.evcil} artık ailenin bir parçası. Her sabah yürüyüşe çıkıyorsunuz.`; } },
     { t: "Sokaktan bir kedi", f: () => { s.evcil = `Kedi (${sec(["Pamuk", "Tarçın", "Boncuk", "Duman"])})`; deg(s, "mutluluk", 8); return `${s.evcil} evin yeni patronu oldu.`; } },
@@ -438,6 +450,7 @@ function gecersizKararlariAt() {
     const o = k.olay && OLAYLAR.find(x => x.id === k.olay);
     if (k.olay && (!o || (o.kosul && !o.kosul(s)))) { s.kuyruk.shift(); continue; }
     if (k.ozel === "dugun" && !s.sevgili) { s.kuyruk.shift(); continue; }
+    if (k.ozel === "flort" && (!s.adaylar || s.sevgili || s.es)) { s.kuyruk.shift(); continue; }
     if ((k.ozel === "bosan") && !s.es) { s.kuyruk.shift(); continue; }
     break;
   }
@@ -495,9 +508,9 @@ const AKTIVITELER = [
   } },
   { id: "istifa", ikon: "🚪", ad: "İşi bırak", uygun: () => s.is, f: () => { const ad = s.is.ad, kendi = s.is.kendi; isiBirak(s); deg(s, "mutluluk", 3); return kendi ? `İşletmeni devrettin, artık ${ad} değilsin.` : `${ad} işinden istifa ettin. Patronun yüzüne kapıyı çarptın.`; } },
   { id: "flort", ikon: "💘", ad: "Biriyle tanış", uygun: () => s.yas >= 16 && !s.es && !s.sevgili, f: () => {
-    if (!sans(0.35 + s.mutluluk / 250)) { deg(s, "mutluluk", -2); return s.yas < 18 ? sec(["Okulda hoşlandığın kişiye not yazdın ama cevap gelmedi.", "Kimseyle tanışamadın."]) : sec(["Uygulamada eşleştiğin kişi seni ekti.", "Kafede birine çay ısmarladın ama ilgilenmedi.", "Kimseyle tanışamadın."]); }
-    s.sevgili = yeniKisi(s); if (s.yas < 18) s.sevgili.yasFark = 0; deg(s, "mutluluk", 8);
-    return s.yas < 18 ? `Okuldan ${s.sevgili.ad} ile çıkmaya başladınız!` : `${s.sevgili.ad} ile tanıştın, sevgili oldunuz! (${kisiOzet(s, s.sevgili)})`;
+    s.adaylar = [yeniKisi(s), yeniKisi(s), yeniKisi(s)];
+    for (const k of s.adaylar) k.ilgi = rnd(1, 3); // karşı tarafın sana ilgisi: 1 az, 3 çok
+    s.kuyruk.unshift({ ozel: "flort" });
   } },
   { id: "bulus", ikon: "🌹", ad: "Sevdiğinle vakit geçir", uygun: () => s.sevgili || s.es, f: () => { const k = s.es || s.sevgili; k.iliski = sinirla(k.iliski + rnd(5, 12)); deg(s, "mutluluk", 4); return `${k.ad} ile ${sec(["Boğaz'da çay içtiniz.", "sinemaya gittiniz.", "sahilde yürüdünüz.", "kahvaltıya gittiniz.", "evde film izlediniz."])}`; } },
   { id: "teklif", ikon: "💍", ad: "Evlenme teklif et", uygun: () => s.sevgili && s.yas >= 18, f: () => {
@@ -720,7 +733,7 @@ function panelAc(tur) {
       ["Araba / ehliyet", `${s.araba ? "Araba var" : "Araba yok"} · ${s.ehliyet ? "ehliyet var" : "ehliyet yok"}`],
       ["Beceriler", [s.dil && "İngilizce", s.yuksekLisans && "Yüksek lisans"].filter(Boolean).join(", ") || "-"],
       ...(s.evcil ? [["Evcil hayvan", s.evcil]] : []),
-      ["İlişki", s.es ? `${s.es.ad} ile evli (uyum %${s.es.iliski})` : s.sevgili ? `${s.sevgili.ad} ile sevgili (uyum %${s.sevgili.iliski})` : "Bekâr"],
+      ["İlişki", s.es ? `${s.es.ad} (${s.yas + (s.es.yasFark || 0)}) ile evli · uyum %${s.es.iliski}` : s.sevgili ? `${s.sevgili.ad} (${s.yas + (s.sevgili.yasFark || 0)}) ile sevgili · uyum %${s.sevgili.iliski}` : "Bekâr"],
       ...(s.es || s.sevgili ? [[s.es ? "Eşin" : "Sevgilin", kisiOzet(s, s.es || s.sevgili)]] : []),
       ["Çocuklar", s.cocuklar.length ? "" : "-"],
       ...s.cocuklar.map(c => [`· ${c.ad} (${s.yas - c.dogum})`, cocukDurum(c, s.yas - c.dogum) || "-"]),
