@@ -50,7 +50,7 @@ zamlar, memur alımı...). İttifaklar tamamen kurgusaldır, gerçek parti ya da
 ## Ekonomi
 
 Bütün paralar oyunun içinde 2026 lirası cinsinden tutulur, ekranda o yılın enflasyonuyla gösterilir.
-Enflasyon her yıl değişir, TL birikim zamanla erir, altın dalgalanır. Fiyatlar 100 katına çıkınca paradan
+Enflasyon her yıl değişir ve nakit TL zamanla erir. Paranı vadeli mevduata (faiz), altına, dövize, borsaya, kriptoya ya da arsaya yatırabilirsin; her birinin riski ve getirisi farklıdır, faiz getirisi hükümetin politikasına bağlıdır. Fiyatlar 100 katına çıkınca paradan
 3 sıfır atılır. Borç büyürse icra gelir.
 
 ## Dosyalar
@@ -59,6 +59,7 @@ Enflasyon her yıl değişir, TL birikim zamanla erir, altın dalgalanır. Fiyat
 - `olaylar.js`: Rastgele olaylar. Yeni olay eklemek için listeye bir satır eklemen yeterli.
 - `siyaset.js`: Seçimler ve hükümet kararları.
 - `saglik.js`: Hastalıklar, tedavi ve ölüm olasılığı.
+- `yatirim.js`: Yatırım araçları ve getirileri.
 - `nesil.js`: Sevgili ve eş bilgileri, çocukların hayatı ve çocukla devam etme.
 - `oyun.js`: Oyun motoru ve arayüz.
 - `index.html`: Sayfa ve görünüm.

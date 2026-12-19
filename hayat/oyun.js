@@ -48,7 +48,7 @@ function yeniHayat(secim = {}) {
     ad: (secim.ad || "").trim() || sec(ISIMLER[cinsiyet]),
     soyad: sec(ISIMLER.soyad), cinsiyet, sehir, aile,
     yas: 0, saglik: rnd(70, 100), mutluluk: rnd(60, 90), zeka: rnd(20, 80),
-    para: 0, altin: 0, endeks: 1, bolen: 1, enflasyon: AYAR.baslangicEnflasyonu,
+    para: 0, altin: 0, yatirim: {}, endeks: 1, bolen: 1, enflasyon: AYAR.baslangicEnflasyonu,
     okul: null, diploma: "yok", lise: null, bolum: null, calisma: 0, yksTekrar: 0, kpss: false,
     is: null, hizmetYili: 0, emekli: false, emekliMaas: 0,
     konut: "aile", kira: 0, evDegeri: 0, kredi: null, araba: false,
@@ -99,7 +99,7 @@ function ekonomi() {
   }
   // TL birikim reel olarak erir, altın dalgalanır
   if (s.para > 0) s.para *= 1 - rnd(0, 8) / 100;
-  if (s.altin > 0) s.altin *= 1 + rnd(-12, 22) / 100;
+  yatirimYili(s);
 }
 
 function yasHalleri() {
@@ -118,6 +118,7 @@ function yasHalleri() {
     deg(s, "mutluluk", -2);
     if (sans(0.3)) log("Annen hâlâ odanı topluyor ve 'Bu yaşta...' diye başlayan cümleler kuruyor.");
   }
+  if (s.para < 0 && yatirimToplam(s) > 0) { yatirimlariBoz(s); log("Borcunu kapatmak için yatırımlarını bozdurdun.", "kotu"); }
   if (s.para < 0) {
     s.para *= 1.12; // kredi kartı faizi (enflasyonun üstü)
     deg(s, "mutluluk", -5);
@@ -128,6 +129,7 @@ function yasHalleri() {
 function icra() {
   deg(s, "mutluluk", -10);
   const satilan = [];
+  if (yatirimToplam(s) > 0) { yatirimlariBoz(s); satilan.push("yatırımların"); }
   if (s.araba) { s.araba = false; para(s, AYAR.arabaFiyati * 0.5); satilan.push("araban"); }
   if (s.para < 0 && s.konut === "evSahibi") {
     para(s, s.evDegeri * 0.85 - (s.kredi ? s.kredi.taksit * 12 * s.kredi.kalan : 0));
@@ -377,6 +379,8 @@ const OZEL = {
       } })).concat([{ t: "Hiçbiri, şimdilik yalnızım", f: () => { s.adaylar = null; return "Kimseye yazmadın. Bekârlığın tadını çıkarıyorsun."; } }]) };
   },
   tedavi: k => tedaviKarari(k),
+  yatirim: () => yatirimKarari(),
+  yatirimMiktar: k => yatirimMiktarKarari(k),
   skandal: () => skandalKarari(),
   partiyeKatil: () => ({ baslik: "Siyasete gir", metin: "Bir ittifakın il teşkilatına üye olabilir ya da bağımsız siyaset yapabilirsin.", secenekler: ITTIFAKLAR.map(x => ({
     t: `${x.ad}: ${x.vaat}`, f: () => { s.siyaset = { parti: x.id, itibar: 10, makam: "uye", maas: 0 }; deg(s, "mutluluk", 4); return `${x.ad} il teşkilatına üye oldun. Rozetini yakana taktın.`; } }))
@@ -624,8 +628,7 @@ const AKTIVITELER = [
     if (s.para < fiyat) return `Sıfır araba ${tl(s, fiyat)}. Biraz daha biriktirmen lazım.`;
     para(s, -fiyat); s.araba = true; deg(s, "mutluluk", 10); return "Arabanı aldın! İlk iş göbeğine nazar boncuğu taktın.";
   } },
-  { id: "altinAl", ikon: "🪙", ad: "Altın al", uygun: () => s.yas >= 18 && s.para > 10000, f: () => { const m = s.para * 0.5; para(s, -m); s.altin += m; return `Kuyumcuda birikiminin yarısıyla (${tl(s, m)}) altın aldın. Yastık altına sakladın.`; } },
-  { id: "altinSat", ikon: "💱", ad: "Altınları boz", uygun: () => s.altin > 0, f: () => { const m = s.altin; s.altin = 0; para(s, m); return `Altınlarını ${tl(s, m)} karşılığında bozdurdun.`; } },
+  { id: "yatirim", ikon: "💼", ad: "Yatırım yap", uygun: () => s.yas >= 18 && (s.para > 1000 || yatirimToplam(s) > 0), karar: "yatirim" },
   { id: "tatil", ikon: "🏖️", ad: "Tatile git", uygun: () => s.yas >= 18, f: () => { para(s, -35000); deg(s, "mutluluk", rnd(8, 14)); deg(s, "saglik", 2); return sec(["Bodrum'da bir hafta geçirdin.", "Kapadokya'da balona bindin.", "Karadeniz yaylalarını gezdin.", "Kaş'ta denize girdin."]); } },
   { id: "emekli", ikon: "👴", ad: "Emekli ol", uygun: () => !s.emekli && s.yas >= AYAR.emeklilikYasi[s.cinsiyet] + (s.emeklilikDuzeltme || 0) && s.hizmetYili >= AYAR.emeklilikHizmetYili, f: () => {
     const sonMaas = s.is ? s.is.maas : (s.sonMaas || AYAR.asgariUcret);
@@ -666,6 +669,7 @@ function yukle() {
     v.emeklilikDuzeltme = v.emeklilikDuzeltme || 0;
     v.faturaCarpani = v.faturaCarpani || 1;
     v.arabaCarpani = v.arabaCarpani || 1;
+    yatirimHazirla(v);
     v.hastaliklar = v.hastaliklar || []; v.siyaset = v.siyaset || null;
     v.kusak = v.kusak || 1; v.soy = v.soy || []; v.dogumYili = v.dogumYili || AYAR.baslangicYili;
     kisiTamamla(v, v.es); kisiTamamla(v, v.sevgili);
@@ -739,7 +743,7 @@ function kararGoster() {
 }
 
 function sonEkrani() {
-  const net = s.para + s.altin + s.evDegeri;
+  const net = servet(s);
   const ozet = [
     `${s.yas} yıl yaşadın (${s.dogumYili || AYAR.baslangicYili}–${yil(s)})${s.kusak > 1 ? `, ailenin ${s.kusak}. kuşağıydın` : ""}.`,
     `Eğitim: ${EGITIM_ADI[s.diploma]}${s.bolum ? " (" + BOLUMLER.find(b => b.id === s.bolum).ad + ")" : ""}`,
@@ -803,7 +807,7 @@ function panelAc(tur) {
       ["Çocuklar", s.cocuklar.length ? "" : "-"],
       ...s.cocuklar.map(c => [`· ${c.ad} (${s.yas - c.dogum})`, cocukDurum(c, s.yas - c.dogum) || "-"]),
       ["Nakit", tl(s, s.para)],
-      ["Altın", tl(s, s.altin)],
+      ...YATIRIM_ARACLARI.filter(a => (s.yatirim || {})[a.id] > 0).map(a => [`${a.ikon} ${a.ad}`, tl(s, s.yatirim[a.id])]),
       ["Aylık gelir / gider", s.yas >= 18 ? `${tl(s, gelir)} / ${tl(s, gider)}` : "-"],
       ["Yıllık enflasyon", `%${Math.round(s.enflasyon * 100)}`],
       ["Hükümet", `${hukumet(s).ad} (${hukumet(s).vaat.split(":")[0]})`],

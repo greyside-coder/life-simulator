@@ -146,7 +146,7 @@ function cocukDurum(c, cy) {
 }
 
 // ── Ölümden sonra çocukla devam ──────────────────────────────
-function servet(st) { return st.para + st.altin + st.evDegeri; }
+function servet(st) { return st.para + yatirimToplam(st) + st.evDegeri; }
 
 function devamEdilebilir(st) { return st.cocuklar.filter(c => !c.olu); }
 
@@ -163,7 +163,7 @@ function cocuklaDevam(i) {
   const yeni = {
     ad: c.ad, soyad: ata.soyad, cinsiyet: c.cinsiyet, sehir: ata.sehir, aile: AILE_DURUMLARI.find(x => x.id === aileId),
     yas: cy, saglik: sinirla(c.saglik - Math.max(0, cy - 40)), mutluluk: 45, zeka: c.zeka,
-    para: c.para + pay, altin: 0, endeks: ata.endeks, bolen: ata.bolen, enflasyon: ata.enflasyon,
+    para: c.para + pay, altin: 0, yatirim: {}, endeks: ata.endeks, bolen: ata.bolen, enflasyon: ata.enflasyon,
     okul: c.okul, diploma: c.egitim, lise: c.lise, bolum: c.bolum, calisma: 0, yksTekrar: 0, kpss: false,
     is: c.is ? { ad: c.is, maas: c.maas, kidem: c.kidem, performans: 50, memur: !!(MESLEKLER.find(m => m.ad === c.is) || {}).kpss || ["Doktor", "Polis"].includes(c.is) } : null,
     hizmetYili: c.kidem, emekli: false, emekliMaas: 0,

@@ -126,7 +126,8 @@ const OLAYLAR = [
   ] },
   { id: "dolarSok", yas: [0, 100], p: 0.06, f: s => {
     s.enflasyon += 0.15; s.endeks *= 1.1;
-    if (s.altin > 0) { s.altin *= 1.2; return "Kurlar bir gecede fırladı! Neyse ki altının değer kazandı."; }
+    const y = s.yatirim || {};
+    if ((y.altin || 0) + (y.doviz || 0) > 0) { y.altin = (y.altin || 0) * 1.2; y.doviz = (y.doviz || 0) * 1.25; return "Kurlar bir gecede fırladı! Neyse ki altının ve dövizin değer kazandı."; }
     if (s.yas < 12) return "Kurlar bir gecede fırladı. Akşam yemeğinde annenle baban hep bunu konuştu.";
     deg(s, "mutluluk", -4); return "Kurlar bir gecede fırladı! Market fiyatları yine değişti.";
   } },
