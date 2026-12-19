@@ -144,8 +144,8 @@ function cbAdayligi(st) {
   if (bagimsiz(st)) {
     const imza = AYAR.asgariUcret * 40;
     para(st, -imza);
-    if (!sans(0.6)) { makamVer(st, "uye"); makamBitti(st); return `${metin} Bağımsız adaylık için 100 bin imza toplamaya çalıştın (${tl(st, imza)} harcadın) ama süre yetmedi, aday olamadın.`; }
-    olas = sy.itibar / 400;
+    if (!sans(0.4 + sy.itibar / 250)) { makamVer(st, "uye"); makamBitti(st); return `${metin} Bağımsız adaylık için 100 bin imza toplamaya çalıştın (${tl(st, imza)} harcadın) ama süre yetmedi, aday olamadın.`; }
+    olas = sy.itibar / 280;
   } else olas = sy.itibar / 220 + (st.hukumet === sy.parti ? 0.15 : 0);
   const ilkTur = rnd(18, 49);
   if (sans(sinirla(olas, 0.02, 0.7))) {

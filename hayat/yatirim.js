@@ -31,10 +31,19 @@ function yatirimToplam(st) {
 function yatirimYili(st) {
   yatirimHazirla(st);
   const parca = [];
+  st.faizGeliri = 0;
   for (const a of YATIRIM_ARACLARI) {
     const v = st.yatirim[a.id];
     if (v <= 0) continue;
     const g = a.getiri(st);
+    if (a.id === "mevduat" && st.faizCek) {
+      // Faiz her ay hesaba geçer; anapara aynı kalır ama enflasyonla reel olarak erir
+      const nominal = Math.max(0.01, st.enflasyon + g / 100);
+      st.faizGeliri = v * nominal / 12;
+      st.yatirim.mevduat = v / (1 + st.enflasyon);
+      parca.push(`mevduat faizi yıllık %${Math.round(nominal * 100)}, ayda ${tl(st, st.faizGeliri)} faiz geliri`);
+      continue;
+    }
     st.yatirim[a.id] = v * (1 + g / 100);
     parca.push(`${a.ad.split(" (")[0]} ${g >= 0 ? "+" : "-"}%${Math.abs(g)}`);
   }
@@ -62,7 +71,10 @@ function yatirimKarari() {
     })) : []).concat(sat.map(a => ({
       t: `💱 ${a.ad} sat (${tl(s, s.yatirim[a.id] * a.satis)})`,
       f: () => { const m = s.yatirim[a.id] * a.satis; s.yatirim[a.id] = 0; para(s, m); return `${a.ad} pozisyonunu ${tl(s, m)} karşılığında bozdun.`; },
-    }))).concat([{ t: "Vazgeç", f: () => "" }]),
+    }))).concat(s.yatirim.mevduat > 0 ? [{
+      t: s.faizCek ? "🔁 Faizi çekmeyi bırak, anaparaya eklensin" : "💸 Faizi her ay maaş gibi çek (aylık gelir)",
+      f: () => { s.faizCek = !s.faizCek; return s.faizCek ? "Bankaya talimat verdin: mevduat faizin her ay hesabına aylık gelir olarak yatacak." : "Faiz artık anaparaya ekleniyor."; },
+    }] : []).concat([{ t: "Vazgeç", f: () => "" }]),
   };
 }
 

@@ -250,6 +250,7 @@ function aylikGelirGider() {
   if (s.is) gelir += s.is.maas;
   if (s.emekli) gelir += s.emekliMaas;
   if (s.siyaset) gelir += s.siyaset.maas || 0;
+  if (s.faizCek && s.yatirim && s.yatirim.mevduat > 0) gelir += s.faizGeliri || s.yatirim.mevduat * (s.enflasyon + 0.02) / 12;
   if (s.es) gelir += s.es.maas;
   if (s.okul && s.okul.tur === "universite") gelir += AYAR.kykBurs;
   const kisi = (s.es ? 1.6 : 1) * (s.faturaCarpani || 1);
@@ -807,7 +808,7 @@ function panelAc(tur) {
       ["Çocuklar", s.cocuklar.length ? "" : "-"],
       ...s.cocuklar.map(c => [`· ${c.ad} (${s.yas - c.dogum})`, cocukDurum(c, s.yas - c.dogum) || "-"]),
       ["Nakit", tl(s, s.para)],
-      ...YATIRIM_ARACLARI.filter(a => (s.yatirim || {})[a.id] > 0).map(a => [`${a.ikon} ${a.ad}`, tl(s, s.yatirim[a.id])]),
+      ...YATIRIM_ARACLARI.filter(a => (s.yatirim || {})[a.id] > 0).map(a => [`${a.ikon} ${a.ad}`, tl(s, s.yatirim[a.id]) + (a.id === "mevduat" && s.faizCek ? ` · faiz geliri ayda ${tl(s, s.faizGeliri || s.yatirim.mevduat * (s.enflasyon + 0.02) / 12)}` : "")]),
       ["Aylık gelir / gider", s.yas >= 18 ? `${tl(s, gelir)} / ${tl(s, gider)}` : "-"],
       ["Yıllık enflasyon", `%${Math.round(s.enflasyon * 100)}`],
       ["Hükümet", `${hukumet(s).ad} (${hukumet(s).vaat.split(":")[0]})`],
