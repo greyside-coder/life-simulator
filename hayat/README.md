@@ -14,7 +14,7 @@ sonunda mezar taşın ve hayat puanın gösterilir. Oyun tarayıcına otomatik k
 
 ## Hayat evreleri
 
-Doğum (rastgele şehir ve aile) → ilkokul → ortaokul → **LGS** → lise → **YKS** → üniversite ya da iş →
+Doğum (rastgele ya da seçilen şehir ve aile: yoksul, çiftçi, işçi, memur, esnaf ya da zengin) → ilkokul → ortaokul → **LGS** → lise → **YKS** → üniversite ya da iş →
 **askerlik** (erkekler: git, bedelli ya da ertele) → **KPSS**, iş, terfi → kira, ev ve araba → flört, görücü usulü,
 **düğün** → çocuklar → **emeklilik** → yaşlılık.
 

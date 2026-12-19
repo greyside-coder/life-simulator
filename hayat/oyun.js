@@ -46,7 +46,7 @@ function log(metin, tur = "") { s.log.push({ yas: s.yas, metin, tur }); }
 function yeniHayat(secim = {}) {
   const cinsiyet = secim.cinsiyet || sec(["erkek", "kadin"]);
   const sehir = SEHIRLER.find(x => x.ad === secim.sehir) || sec(SEHIRLER);
-  const aile = agirlikliSec(AILE_DURUMLARI);
+  const aile = AILE_DURUMLARI.find(x => x.id === secim.aile) || agirlikliSec(AILE_DURUMLARI);
   s = {
     ad: (secim.ad || "").trim() || sec(ISIMLER[cinsiyet]),
     soyad: sec(ISIMLER.soyad), cinsiyet, sehir, aile,
@@ -61,7 +61,10 @@ function yeniHayat(secim = {}) {
     yapilan: {}, tekler: {}, kuyruk: [], log: [], olu: false, olumNedeni: "",
     hukumet: sec(ITTIFAKLAR).id, emeklilikDuzeltme: 0, faturaCarpani: 1, arabaCarpani: 1,
   };
-  log(`${yil(s)} yılında ${bulunma(s.sehir.ad)} ${aile.ad.toLowerCase()} bir ailenin ${kadinMi(s) ? "kızı" : "oğlu"} olarak dünyaya geldin. Adını ${s.ad} koydular.`, "onemli");
+  log(`${yil(s)} yılında ${bulunma(s.sehir.ad)} ${aile.ad.toLocaleLowerCase("tr")} bir ailenin ${kadinMi(s) ? "kızı" : "oğlu"} olarak dünyaya geldin. Adını ${s.ad} koydular.`, "onemli");
+  log(sec(aile.ebeveyn));
+  if (aile.saglik) deg(s, "saglik", aile.saglik);
+  if (aile.zeka) deg(s, "zeka", aile.zeka);
   kaydet();
   ekranOyun();
 }
@@ -217,8 +220,9 @@ function ebeveynYili() {
       if (!s.anne && !s.baba) {
         const miras = s.aile.miras * rnd(50, 100) / 100;
         para(s, miras);
-        log(`Ailenden sana ${tl(s, miras)} miras kaldı.`);
-        if (s.konut === "aile") { s.konut = "evSahibi"; s.evDegeri = AYAR.bazEvFiyati * s.sehir.kira * 0.8; log("Ailenin evi sana kaldı, artık ev sahibisin."); }
+        if (miras > 0) log(`Ailenden sana ${tl(s, miras)} miras kaldı.`);
+        if (s.konut === "aile" && s.aile.evSahibi) { s.konut = "evSahibi"; s.evDegeri = AYAR.bazEvFiyati * s.sehir.kira * 0.8; log("Ailenin evi sana kaldı, artık ev sahibisin."); }
+        else if (s.konut === "aile") { s.konut = "kira"; s.kira = AYAR.bazKira * s.sehir.kira * 0.8; log("Ailenin kiradaki evinde yaşamaya devam ediyorsun, kirayı artık sen ödüyorsun."); }
       }
     }
   }
@@ -538,7 +542,7 @@ function yukle() {
     const v = JSON.parse(localStorage.getItem(KAYIT_ANAHTARI));
     if (!v) return null;
     v.sehir = SEHIRLER.find(x => x.ad === v.sehir) || SEHIRLER[0];
-    v.aile = AILE_DURUMLARI.find(x => x.id === v.aile) || AILE_DURUMLARI[1];
+    v.aile = AILE_DURUMLARI.find(x => x.id === (ESKI_AILE[v.aile] || v.aile)) || AILE_DURUMLARI[3];
     // Eski kayıtlar için yeni alanlar
     v.hukumet = v.hukumet || sec(ITTIFAKLAR).id;
     v.emeklilikDuzeltme = v.emeklilikDuzeltme || 0;
@@ -679,6 +683,7 @@ function ekranBaslangic() {
   $("baslangic").hidden = false;
   const kayit = yukle();
   $("devam").hidden = !kayit || kayit.olu;
+  $("aileSec").innerHTML = `<option value="">Rastgele</option>` + AILE_DURUMLARI.map(x => `<option value="${x.id}">${x.ad} aile</option>`).join("");
   $("sehirSec").innerHTML = `<option value="">Rastgele</option>` + SEHIRLER.map(x => `<option>${x.ad}</option>`).join("");
 }
 function ekranOyun() {
@@ -687,7 +692,7 @@ function ekranOyun() {
 }
 
 function baslat() {
-  $("dog").onclick = () => yeniHayat({ ad: $("adGir").value, cinsiyet: $("cinsiyetSec").value, sehir: $("sehirSec").value });
+  $("dog").onclick = () => yeniHayat({ ad: $("adGir").value, cinsiyet: $("cinsiyetSec").value, sehir: $("sehirSec").value, aile: $("aileSec").value });
   $("devam").onclick = () => { s = yukle(); ekranOyun(); };
   $("ilerle").onclick = yasIlerlet;
   $("aktiviteBtn").onclick = () => panelAc("aktivite");

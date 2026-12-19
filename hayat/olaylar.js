@@ -12,6 +12,15 @@ const OLAYLAR = [
     { t: "Eve mama getir", f: s => { deg(s, "mutluluk", 8); return "Artık kedi her gün kapında bekliyor. Adını Pamuk koydun."; } },
     { t: "Uzak dur", f: s => "Kediye yaklaşmadın. Kedi de sana aldırmadı." },
   ] },
+  // Aileye özel
+  { id: "ozelOkul", yas: [6, 6], p: 1, tek: true, kosul: s => s.aile.seviye >= 5, f: s => { deg(s, "zeka", 4); return "Ailen seni pahalı bir özel okula yazdırdı. Sınıfında sadece 15 kişi var."; } },
+  { id: "hasat", yas: [9, 17], p: 0.5, kosul: s => s.aile.id === "ciftci", f: s => { deg(s, "saglik", 2); deg(s, "mutluluk", -1); para(s, 1500); return sec(["Yaz tatilinde tarlada hasada yardım ettin.", "Sabah erkenden kalkıp inekleri sağdın.", "Fındık toplama zamanı geldi, bütün aile bahçedeydi."]); } },
+  { id: "dukkan", yas: [12, 22], p: 0.35, kosul: s => s.aile.id === "esnaf" && !s.is, metin: "Baban yaz tatilinde dükkâna yardıma gelmeni istiyor.", secenekler: [
+    { t: "Dükkâna git", f: s => { para(s, 5000); deg(s, "zeka", 1); return "Bütün yaz tezgâhın arkasındaydın. Müşteriyle konuşmayı, hesap tutmayı öğrendin."; } },
+    { t: "Arkadaşlarla gez", f: s => { deg(s, "mutluluk", 4); return "Baban biraz bozuldu: 'Bu dükkân bir gün sana kalacak!'"; } },
+  ] },
+  { id: "yoksulKis", yas: [3, 17], p: 0.3, kosul: s => s.aile.seviye <= 1, f: s => { deg(s, "saglik", -3); deg(s, "mutluluk", -2); return sec(["Kış soğuk geçti, kömür yetmedi, hepiniz tek odada yattınız.", "Okul ayakkabın yırtıldı, yenisini alamadınız.", "Mahalledeki bir hayırsever okul kırtasiyeni aldı."]); } },
+  { id: "burs", yas: [14, 18], p: 0.3, tek: true, kosul: s => s.aile.seviye <= 2 && s.zeka >= 65 && s.okul, f: s => { para(s, 20000); deg(s, "mutluluk", 6); return "Notların iyi olduğu için bir vakıftan burs kazandın!"; } },
   { id: "anaokulu", yas: [4, 5], p: 0.5, tek: true, f: s => { deg(s, "mutluluk", 5); deg(s, "zeka", 2); return "Anaokulunda ilk en yakın arkadaşını edindin."; } },
   { id: "bayram", yas: [3, 15], p: 0.5, f: s => { const m = s.aile.harclik * rnd(1, 3); para(s, m); deg(s, "mutluluk", 4); return `Bayramda el öptün, ${tl(s, m)} harçlık topladın.`; } },
   { id: "karne", yas: [7, 17], p: 0.7, kosul: s => s.okul && s.okul.tur !== "universite", f: s => {
@@ -32,12 +41,12 @@ const OLAYLAR = [
     { t: "Kaç", f: s => sans(0.5) ? "Kaçtın, kimse görmedi. Ama vicdanın sızlıyor." : (deg(s, "mutluluk", -6), "Komşu teyze seni pencereden gördü ve annene söyledi.") },
     { t: "Kapıyı çalıp özür dile", f: s => { deg(s, "mutluluk", 3); return "Komşu amca özrünü kabul etti, hatta sana lokum verdi."; } },
   ] },
-  { id: "dershane", yas: [12, 17], p: 0.25, kosul: s => s.okul && s.aile.id !== "dar", metin: "Ailen seni hafta sonu etüt merkezine yazdırmak istiyor.", secenekler: [
+  { id: "dershane", yas: [12, 17], p: 0.25, kosul: s => s.okul && s.aile.seviye >= 2, metin: "Ailen seni hafta sonu etüt merkezine yazdırmak istiyor.", secenekler: [
     { t: "Git", f: s => { deg(s, "zeka", rnd(4, 8)); deg(s, "mutluluk", -4); s.calisma += 10; return "Hafta sonların gitti ama netlerin arttı."; } },
     { t: "İstemiyorum de", f: s => { deg(s, "mutluluk", 3); return "Ailen ikna oldu, hafta sonları senin."; } },
   ] },
   { id: "telefon", yas: [10, 15], p: 0.2, tek: true, metin: "Sınıfta herkesin akıllı telefonu var, senin yok.", secenekler: [
-    { t: "Ailene ısrar et", f: s => s.aile.id === "dar" && sans(0.6) ? (deg(s, "mutluluk", -5), "Ailen 'Şu an alamayız evladım' dedi. Biraz buruldun.") : (deg(s, "mutluluk", 8), deg(s, "zeka", -2), "Telefonun oldu! Gece geç saate kadar video izliyorsun.") },
+    { t: "Ailene ısrar et", f: s => s.aile.seviye <= 2 && sans(0.6) ? (deg(s, "mutluluk", -5), "Ailen 'Şu an alamayız evladım' dedi. Biraz buruldun.") : (deg(s, "mutluluk", 8), deg(s, "zeka", -2), "Telefonun oldu! Gece geç saate kadar video izliyorsun.") },
     { t: "Boş ver", f: s => { deg(s, "zeka", 2); return "Telefon yerine kitap okudun."; } },
   ] },
   { id: "ilkAsk", yas: [13, 17], p: 0.2, tek: true, metin: "Sınıftaki birine karşı kalbin pır pır ediyor.", secenekler: [

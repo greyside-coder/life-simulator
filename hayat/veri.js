@@ -49,11 +49,25 @@ const SEHIRLER = [
   { ad: "Mersin", kira: 0.85, maas: 0.92 },
 ];
 
+// seviye: 1 (en yoksul) – 5 (en zengin). ebeveyn: doğumda rastgele seçilen anne-baba durumu.
+// evSahibi: anne babanın evi kendilerine mi ait (vefatta eve miras kalır mı)
 const AILE_DURUMLARI = [
-  { id: "dar", ad: "Dar gelirli", agirlik: 4, harclik: 300, destek18: 0, miras: 100000 },
-  { id: "orta", ad: "Orta halli", agirlik: 5, harclik: 1000, destek18: 60000, miras: 1500000 },
-  { id: "varlikli", ad: "Varlıklı", agirlik: 1, harclik: 5000, destek18: 600000, miras: 12000000 },
+  { id: "yoksul", ad: "Yoksul", seviye: 1, agirlik: 2, harclik: 100, destek18: 0, miras: 0, evSahibi: false, saglik: -5,
+    ebeveyn: ["Baban günlük işlerde çalışıyor, annen ev temizliğine gidiyor. Ev kirada, kış aylarında soba zor yanıyor.",
+      "Baban uzun süredir işsiz, annen evde dikiş yaparak geçimi sağlıyor.", "Annen seni tek başına büyütüyor, temizlik işçisi olarak çalışıyor."] },
+  { id: "ciftci", ad: "Çiftçi", seviye: 2, agirlik: 2, harclik: 300, destek18: 20000, miras: 900000, evSahibi: true, saglik: 5,
+    ebeveyn: ["Ailenin köyde birkaç dönüm tarlası ve iki ineği var.", "Ailen fındık bahçesinden geçiniyor.", "Ailen seracılık yapıyor, yazın herkes tarlada."] },
+  { id: "isci", ad: "İşçi", seviye: 2, agirlik: 3, harclik: 400, destek18: 15000, miras: 300000, evSahibi: false,
+    ebeveyn: ["Baban tekstil fabrikasında vardiyalı çalışıyor, annen ev hanımı.", "Annen ve baban aynı fabrikada çalışıyor.", "Baban inşaatlarda usta, annen evde."] },
+  { id: "memur", ad: "Memur", seviye: 3, agirlik: 3, harclik: 1000, destek18: 60000, miras: 1500000, evSahibi: true, zeka: 3,
+    ebeveyn: ["Baban öğretmen, annen hemşire.", "Baban polis, annen ev hanımı.", "Annen öğretmen, baban vergi dairesinde memur.", "Baban imam, annen ev hanımı."] },
+  { id: "esnaf", ad: "Esnaf", seviye: 3, agirlik: 2, harclik: 1500, destek18: 100000, miras: 2500000, evSahibi: true,
+    ebeveyn: ["Babanın çarşıda bir bakkal dükkânı var.", "Ailen mahallede fırın işletiyor.", "Babanın küçük bir oto yedek parça dükkânı var.", "Annenle baban bir lokanta işletiyor."] },
+  { id: "zengin", ad: "Zengin", seviye: 5, agirlik: 1, harclik: 6000, destek18: 800000, miras: 15000000, evSahibi: true, zeka: 5,
+    ebeveyn: ["Babanın bir inşaat şirketi var, yazları Bodrum'daki yazlıkta geçiyor.", "Annen ve baban doktor, özel bir klinikleri var.", "Ailen tekstil ihracatı yapıyor."] },
 ];
+// Eski kayıtlardaki aile türleri
+const ESKI_AILE = { dar: "isci", orta: "memur", varlikli: "zengin" };
 
 // Liseler LGS puanına (0-100) göre
 const LISELER = [
