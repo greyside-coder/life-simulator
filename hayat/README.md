@@ -6,7 +6,7 @@ Kurulum gerekmez: `index.html` dosyasını tarayıcıda açman yeterli (telefond
 ## Nasıl oynanır
 
 - **＋ Yaş**: Bir yıl ilerler. O yıl başına gelenler günlüğe yazılır, bazen senden karar istenir.
-- **🎯 Aktivite**: Ders çalış, spor yap, iş ara, flört et, ev kirala, altın al... Her aktivite yılda bir kez yapılabilir.
+- **🎯 Aktivite**: Ders çalış, spor yap, iş ara, ehliyet al, İngilizce kursu, yüksek lisans, kendi işini kur, flört et, evcil hayvan sahiplen, çocuğuna özel ders aldır, ev kirala, altın al... Her aktivite yılda bir kez yapılabilir.
 - **📋 Hayatım**: Eğitim, iş, konut, ilişki, çocuklar ve paranın özeti.
 
 Göstergeler: ❤️ Sağlık, 😊 Mutluluk, 🧠 Zekâ ve para (₺). Sağlık sıfırlanırsa ya da yaşlılık gelirse hayat biter,
@@ -21,6 +21,13 @@ Doğum (rastgele ya da seçilen şehir ve aile: yoksul, çiftçi, işçi, memur,
 Yol boyunca 40'tan fazla rastgele olay var: bayram harçlığı, karne günü, Milli Piyango, deprem, kira artışı,
 dolar şoku, kayınvalide, düğün davetleri, dolandırıcılar, trafik cezası ve daha fazlası.
 
+## Aile ve kuşaklar
+
+Sevgilinin ve eşinin yaşı, mesleği, maaşı, ailesi ve birikimi görünür; evlenince birikimler birleşir. Çocukların
+kendi hayatlarını yaşar: okula gider, LGS ve YKS'ye girer, meslek edinir, evlenir ve torun verir. Öldüğünde son
+ekranda çocuklarının durumunu görürsün ve birini seçip oyuna onunla devam edebilirsin; miras çocuklar ve eş
+arasında paylaşılır, torunlar yeni karakterin çocukları olur.
+
 ## Seçimler ve hükümet
 
 Her 5 yılda bir genel seçim (2028, 2033, ...) ve yerel seçim (2029, 2034, ...) yapılır. 18 yaşından sonra oy
@@ -31,7 +38,7 @@ zamlar, memur alımı...). İttifaklar tamamen kurgusaldır, gerçek parti ya da
 ## Ekonomi
 
 Bütün paralar oyunun içinde 2026 lirası cinsinden tutulur, ekranda o yılın enflasyonuyla gösterilir.
-Enflasyon her yıl değişir, TL birikim zamanla erir, altın dalgalanır. Fiyatlar 1000 katına çıkınca paradan
+Enflasyon her yıl değişir, TL birikim zamanla erir, altın dalgalanır. Fiyatlar 100 katına çıkınca paradan
 3 sıfır atılır. Borç büyürse icra gelir.
 
 ## Dosyalar
@@ -39,6 +46,7 @@ Enflasyon her yıl değişir, TL birikim zamanla erir, altın dalgalanır. Fiyat
 - `veri.js`: Asgari ücret, kira, ev fiyatı, şehirler, meslekler, bölümler gibi bütün rakamlar. Güncellemek için burayı düzenle.
 - `olaylar.js`: Rastgele olaylar. Yeni olay eklemek için listeye bir satır eklemen yeterli.
 - `siyaset.js`: Seçimler ve hükümet kararları.
+- `nesil.js`: Sevgili ve eş bilgileri, çocukların hayatı ve çocukla devam etme.
 - `oyun.js`: Oyun motoru ve arayüz.
 - `index.html`: Sayfa ve görünüm.
 

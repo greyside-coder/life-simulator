@@ -75,7 +75,7 @@ const OLAYLAR = [
     { t: "Pazarlık yap", f: s => sans(0.5) ? (s.kira *= 1.05, "Pazarlık işe yaradı, kira az arttı.") : (s.kira *= 1.2, deg(s, "mutluluk", -6), "Ev sahibi sinirlendi, daha da fazla artırdı.") },
     { t: "Taşın", f: s => { para(s, -s.kira * 3); s.kira = AYAR.bazKira * s.sehir.kira * rnd(85, 110) / 100; deg(s, "mutluluk", -4); return "Nakliye, depozito, komisyon... Taşınmak pahalıya patladı ama yeni evin fena değil."; } },
   ] },
-  { id: "mesai", yas: [18, 70], p: 0.3, kosul: s => s.is, metin: "Patron hafta sonu fazla mesai istiyor.", secenekler: [
+  { id: "mesai", yas: [18, 70], p: 0.3, kosul: s => s.is && !s.is.kendi, metin: "Patron hafta sonu fazla mesai istiyor.", secenekler: [
     { t: "Kabul et", f: s => { para(s, s.is.maas * 0.6); deg(s, "saglik", -3); deg(s, "mutluluk", -3); s.is.performans += 8; return "Hafta sonların gitti ama cebine ekstra para girdi."; } },
     { t: "Reddet", f: s => { s.is.performans -= 5; return "Reddettin. Patron biraz bozuldu."; } },
   ] },
@@ -98,7 +98,7 @@ const OLAYLAR = [
   ] },
   { id: "gorucu", yas: [23, 38], p: 0.15, kosul: s => !s.es && !s.sevgili, metin: "Annen bir aileyle tanıştırmak istiyor: 'Görücü usulü bir görüşün, ne kaybedersin?'", secenekler: [
     { t: "Tamam, görüşelim", f: s => { const k = yeniKisi(s); k.iliski = rnd(40, 70); s.sevgili = k; deg(s, "mutluluk", 4);
-      return s.cinsiyet === "kadin" ? `${k.ad} ailesiyle seni istemeye geldi. Kahvesine tuz koydun, gülerek içti. Sohbet güzeldi.` : `${k.ad} ile tanıştın. Kahveni tuzlu getirdi ama sohbet güzeldi.`; } },
+      return (s.cinsiyet === "kadin" ? `${k.ad} ailesiyle seni istemeye geldi. Kahvesine tuz koydun, gülerek içti. Sohbet güzeldi.` : `${k.ad} ile tanıştın. Kahveni tuzlu getirdi ama sohbet güzeldi.`) + ` (${kisiOzet(s, k)})`; } },
     { t: "Asla", f: s => "Görücü usulüne karşı olduğunu söyledin." },
   ] },
   { id: "kayinvalide", yas: [20, 80], p: 0.2, kosul: s => s.es, metin: "Kayınvalide her hafta sonu habersiz geliyor.", secenekler: [
@@ -127,13 +127,30 @@ const OLAYLAR = [
     deg(s, "mutluluk", -4); return "Kurlar bir gecede fırladı! Market fiyatları yine değişti.";
   } },
   { id: "kurban", yas: [5, 90], p: 0.2, f: s => { deg(s, "mutluluk", 4); return "Bayramda büyükleri ziyaret ettin, baklavaya doydun."; } },
-  { id: "isten", yas: [18, 70], p: 0.05, kosul: s => s.is && !s.is.memur, f: s => { const ad = s.is.ad; isiBirak(s); deg(s, "mutluluk", -12); return `Şirket küçülmeye gitti, ${ad} olarak çalıştığın işten çıkarıldın.`; } },
-  { id: "zam", yas: [18, 70], p: 0.25, kosul: s => s.is, f: s => { s.is.maas *= 1.1; deg(s, "mutluluk", 5); return "Patron enflasyon farkının üstüne küçük bir zam yaptı."; } },
+  { id: "isten", yas: [18, 70], p: 0.05, kosul: s => s.is && !s.is.memur && !s.is.kendi, f: s => { const ad = s.is.ad; isiBirak(s); deg(s, "mutluluk", -12); return `Şirket küçülmeye gitti, ${ad} olarak çalıştığın işten çıkarıldın.`; } },
+  { id: "zam", yas: [18, 70], p: 0.25, kosul: s => s.is && !s.is.kendi, f: s => { s.is.maas *= 1.1; deg(s, "mutluluk", 5); return "Patron enflasyon farkının üstüne küçük bir zam yaptı."; } },
   { id: "gripSalgin", yas: [0, 100], p: 0.12, f: s => { deg(s, "saglik", -5); return "Grip salgınında sen de yattın. Ihlamur ve nane limonla atlattın."; } },
   { id: "belFitigi", yas: [30, 70], p: 0.06, tek: true, f: s => { deg(s, "saglik", -10); deg(s, "mutluluk", -4); return "Bel fıtığı oldun. Doktor 'Ağır kaldırma' dedi."; } },
   { id: "tansiyon", yas: [45, 100], p: 0.08, tek: true, f: s => { deg(s, "saglik", -8); return "Tansiyonun çıktı. Artık tuzu azaltman lazım."; } },
   { id: "kalp", yas: [55, 100], p: 0.04, f: s => { deg(s, "saglik", -25); return "Kalp krizi geçirdin! Hızlı müdahale ile kurtuldun."; } },
-  { id: "torun", yas: [50, 100], p: 0.15, kosul: s => s.cocuklar.some(c => s.yas - c.dogum >= 25), f: s => { deg(s, "mutluluk", 12); return "Torunun dünyaya geldi! Ona bol bol harçlık vereceksin."; } },
   { id: "tavla", yas: [55, 100], p: 0.25, kosul: s => s.emekli, f: s => { deg(s, "mutluluk", 5); return "Kahvehanede tavla turnuvasını kazandın. Mahallenin şampiyonusun."; } },
+  { id: "baskaSehir", yas: [23, 55], p: 0.08, kosul: s => s.is && !s.is.kendi && s.konut !== "evSahibi", metin: "Başka bir şehirden %30 daha yüksek maaşla iş teklifi geldi.", secenekler: [
+    { t: "Kabul et, taşın", f: s => { const yeni = sec(SEHIRLER.filter(x => x.ad !== s.sehir.ad)); s.sehir = yeni; s.is.maas *= 1.3; para(s, -60000); deg(s, "mutluluk", -2);
+      if (s.konut !== "aile" && s.konut !== "yurt") s.kira = AYAR.bazKira * yeni.kira; return `Eşyaları toplayıp ${yonelme(yeni.ad)} taşındın. Yeni şehir, yeni maaş, yeni başlangıç.`; } },
+    { t: "Reddet", f: s => "Memleketinden ayrılmak istemedin." },
+  ] },
+  { id: "usulsuzluk", yas: [22, 65], p: 0.06, kosul: s => s.is && !s.is.kendi, metin: "Müdürün bazı faturaları şişirmeni ve kimseye söylememeni istiyor.", secenekler: [
+    { t: "Dediğini yap", f: s => { para(s, AYAR.asgariUcret * 3); if (sans(0.3)) { isiBirak(s); para(s, -AYAR.asgariUcret * 6); deg(s, "mutluluk", -15); return "Teftişte ortaya çıktı! İşten atıldın, üstüne bir de para cezası yedin."; } return "Müdür sana 'Sen bizdensin' dedi, cebine ekstra para girdi. Ama içine bir kurt düştü."; } },
+    { t: "Reddet", f: s => { s.is.performans -= 10; return "Reddettin. Müdür sana soğuk davranmaya başladı."; } },
+    { t: "Genel müdürlüğe şikâyet et", f: s => { if (sans(0.5)) { s.is.performans += 25; deg(s, "mutluluk", 6); return "Şikâyetin haklı bulundu, müdür görevden alındı. Herkes sana saygı duyuyor."; } isiBirak(s); deg(s, "mutluluk", -10); return "Şikâyetin örtbas edildi, bir bahaneyle işten çıkarıldın."; } },
+  ] },
+  { id: "cocukGezi", yas: [25, 70], p: 0.15, kosul: s => s.cocuklar.some(c => !c.olu && s.yas - c.dogum >= 8 && s.yas - c.dogum < 18), metin: "Çocuğun okul gezisine gitmek istiyor, ücreti biraz yüksek.", secenekler: [
+    { t: "Ücreti öde", f: s => { para(s, -8000); deg(s, "mutluluk", 3); return "Çocuğun geziden gülümseyerek döndü, sana bir anahtarlık getirdi."; } },
+    { t: "Bu sefer olmaz", f: s => { deg(s, "mutluluk", -3); return "Çocuğun boynunu bükerek odasına gitti."; } },
+  ] },
+  { id: "veteriner", yas: [8, 100], p: 0.12, kosul: s => s.evcil, metin: "Evcil hayvanın hastalandı. Veteriner ameliyat gerekiyor diyor.", secenekler: [
+    { t: "Ameliyat ettir", f: s => { para(s, -15000); return `${s.evcil} ameliyattan sağ salim çıktı.`; } },
+    { t: "Ödeyemem", f: s => { const ad = s.evcil; s.evcil = null; deg(s, "mutluluk", -10); return `${ad} kurtarılamadı. Günlerce ağladın.`; } },
+  ] },
   { id: "eskiArkadas", yas: [30, 90], p: 0.08, f: s => { deg(s, "mutluluk", 6); return "Okuldan eski bir arkadaşın seni sosyal medyada buldu. Buluşup saatlerce eski günleri konuştunuz."; } },
 ];
