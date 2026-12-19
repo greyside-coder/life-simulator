@@ -378,9 +378,12 @@ const OZEL = {
   },
   tedavi: k => tedaviKarari(k),
   skandal: () => skandalKarari(),
-  partiyeKatil: () => ({ baslik: "Siyasete gir", metin: "Hangi ittifakın il teşkilatına üye olacaksın?", secenekler: ITTIFAKLAR.map(x => ({
+  partiyeKatil: () => ({ baslik: "Siyasete gir", metin: "Bir ittifakın il teşkilatına üye olabilir ya da bağımsız siyaset yapabilirsin.", secenekler: ITTIFAKLAR.map(x => ({
     t: `${x.ad}: ${x.vaat}`, f: () => { s.siyaset = { parti: x.id, itibar: 10, makam: "uye", maas: 0 }; deg(s, "mutluluk", 4); return `${x.ad} il teşkilatına üye oldun. Rozetini yakana taktın.`; } }))
-    .concat([{ t: "Vazgeç", f: () => "Siyasete girmekten vazgeçtin." }]) }),
+    .concat([{ t: "Bağımsız siyasetçi ol (parti desteği yok, daha zor)", f: () => { const un = Math.round(s.zeka / 10 + (s.is && s.is.kendi ? (s.is.sube || 1) * 6 : 0) + (s.diploma === "universite" ? 5 : 0) + (s.para > AYAR.asgariUcret * 300 ? 10 : 0));
+        s.siyaset = { parti: "bagimsiz", itibar: sinirla(un), makam: "uye", maas: 0 }; deg(s, "mutluluk", 4);
+        return `Hiçbir partiye bağlanmadan bağımsız siyaset yapmaya karar verdin. Yolun zor ama kimseye hesap vermiyorsun. Tanınırlığın sayesinde ${s.siyaset.itibar} itibarla başlıyorsun.`; } },
+      { t: "Vazgeç", f: () => "Siyasete girmekten vazgeçtin." }]) }),
   isBuyut: () => {
     const is = s.is, sube = is.sube || 1;
     const subeBedel = AYAR.asgariUcret * 25 * sube;
@@ -405,9 +408,10 @@ const OZEL = {
     { t: "Vazgeç", f: () => "Şimdilik hayvan sahiplenmedin." },
   ] }),
   secim: () => ({ baslik: "Genel seçim günü 🗳️", metin: `${yil(s)} genel seçimi var. Şu an iktidarda ${hukumet(s).ad}. Kime oy vereceksin?`,
-    secenekler: (s.siyaset && (s.siyaset.itibar >= 45 || ["vekil", "bakan"].includes(s.siyaset.makam)) ? [{ t: `🏛️ ${partiAdi(s.siyaset.parti)} listesinden milletvekili adayı ol (itibar ${s.siyaset.itibar})`, f: () => genelSecimAdayligi(s) }] : [])
-      .concat(ITTIFAKLAR.map(x => ({ t: `${x.ad}: ${x.vaat}`, f: () => { if (s.siyaset && ["vekil", "bakan"].includes(s.siyaset.makam)) { makamVer(s, "uye"); return secimSonucuYaz(s, x.id) + " Bu dönem aday olmadığın için meclisten ayrıldın."; } return secimSonucuYaz(s, x.id); } })))
-      .concat([{ t: "Sandığa gitme", f: () => secimSonucuYaz(s, null) + " Sen bu sefer sandığa gitmedin." }]) }),
+    secenekler: (cbAdayOlabilir(s) ? [{ t: `⭐ ${bagimsiz(s) ? "Bağımsız (100 bin imza ile)" : partiAdi(s.siyaset.parti) + " adayı olarak"} Cumhurbaşkanı adayı ol${s.siyaset.makam === "cb" ? " (ikinci dönem)" : ""}`, f: () => cbAdayligi(s) }] : [])
+      .concat(s.siyaset && (s.siyaset.itibar >= (bagimsiz(s) ? 35 : 45) || ["vekil", "bakan"].includes(s.siyaset.makam)) ? [{ t: `🏛️ ${bagimsiz(s) ? "Bağımsız" : partiAdi(s.siyaset.parti) + " listesinden"} milletvekili adayı ol (itibar ${s.siyaset.itibar})`, f: () => genelSecimAdayligi(s) }] : [])
+      .concat(ITTIFAKLAR.map(x => ({ t: `${x.ad}: ${x.vaat}`, f: () => { if (s.siyaset && ["vekil", "bakan", "cb"].includes(s.siyaset.makam)) { const ad = MAKAMLAR[s.siyaset.makam].ad; makamVer(s, "uye"); makamBitti(s); return secimSonucuYaz(s, x.id) + ` Bu dönem aday olmadığın için ${ad.toLocaleLowerCase("tr")} olarak görevin sona erdi.`; } return secimSonucuYaz(s, x.id); } })))
+      .concat([{ t: "Sandığa gitme", f: () => { const bitti = s.siyaset && ["vekil", "bakan", "cb"].includes(s.siyaset.makam); if (bitti) { makamVer(s, "uye"); makamBitti(s); } return secimSonucuYaz(s, null) + " Sen bu sefer sandığa gitmedin." + (bitti ? " Aday olmadığın için görevin sona erdi." : ""); } }]) }),
   yerelSecim: () => {
     const proje = sec(["yeni bir metro hattı", "büyük bir park", "ücretsiz kreşler", "sahil düzenlemesi", "yeni bir spor salonu"]);
     const sonuc = (oy) => () => {
@@ -419,10 +423,10 @@ const OZEL = {
       return m;
     };
     const sy = s.siyaset;
-    const aday = sy && !["vekil", "bakan"].includes(sy.makam)
+    const aday = sy && !["vekil", "bakan", "cb"].includes(sy.makam)
       ? [sy.itibar >= 50 && { t: `🏛️ Belediye başkanlığına aday ol (itibar ${sy.itibar})`, f: () => yerelAdaylik(s, "baskan") },
          sy.itibar >= 20 && { t: "🏛️ Belediye meclis üyeliğine aday ol", f: () => yerelAdaylik(s, "meclis") }].filter(Boolean) : [];
-    const gorevBitir = f => () => { if (sy && MAKAMLAR[sy.makam].yerel) { makamVer(s, "uye"); return f() + " Aday olmadığın için belediyedeki görevin sona erdi."; } return f(); };
+    const gorevBitir = f => () => { if (sy && MAKAMLAR[sy.makam].yerel) { makamVer(s, "uye"); makamBitti(s); return f() + " Aday olmadığın için belediyedeki görevin sona erdi."; } return f(); };
     return { baslik: "Yerel seçim 🗳️", metin: `${bulunma(s.sehir.ad)} belediye başkanlığı seçimi var. Yeni aday ${proje} sözü veriyor.`, secenekler: aday.concat([
       { t: "Mevcut başkana oy ver", f: gorevBitir(sonuc("mevcut")) },
       { t: "Yeni adaya oy ver", f: gorevBitir(sonuc("yeni")) },
@@ -601,7 +605,7 @@ const AKTIVITELER = [
     s.siyaset.itibar = sinirla(s.siyaset.itibar + art);
     return `${sec(["Mahalle mahalle dolaşıp esnafla çay içtin.", "Bir televizyon programında konuştun.", "Teşkilat kongresinde kürsüye çıktın.", "Pazar yerinde vatandaşları dinledin.", "Bir yardım kampanyası düzenledin."])} İtibarın ${art} puan arttı (${s.siyaset.itibar}).`;
   } },
-  { id: "siyasettenCekil", ikon: "🚪", ad: "Siyaseti bırak", uygun: () => s.siyaset, f: () => { const ad = MAKAMLAR[s.siyaset.makam].ad; s.siyaset = null; return `Siyaseti bıraktın. ${ad !== "Parti üyesi" ? ad + " olarak son günündü." : ""}`; } },
+  { id: "siyasettenCekil", ikon: "🚪", ad: "Siyaseti bırak", uygun: () => s.siyaset, f: () => { const ad = MAKAMLAR[s.siyaset.makam].ad; makamBitti(s); s.siyaset = null; return `Siyaseti bıraktın. ${ad !== "Parti üyesi" ? ad + " olarak son günündü." : ""}`; } },
   { id: "sigaraBirak", ikon: "🚭", ad: "Sigarayı bırak", uygun: () => s.sigara, f: () => { if (sans(0.4)) { s.sigara = false; deg(s, "saglik", 5); return "Sigarayı bıraktın! Merdiven çıkarken artık nefes nefese kalmıyorsun."; } deg(s, "mutluluk", -3); return "Üç gün dayandın, sonra bir çayın yanında yine yaktın."; } },
   { id: "evcil", ikon: "🐾", ad: "Evcil hayvan sahiplen", uygun: () => s.yas >= 8 && !s.evcil, karar: "evcil" },
   { id: "cocukZaman", ikon: "🧸", ad: "Çocuklarınla vakit geçir", uygun: () => s.cocuklar.some(c => !c.olu && s.yas - c.dogum < 18), f: () => {
@@ -690,6 +694,7 @@ function durumSatiri() {
   if (s.kuyruk.some(k => k.ozel === "lgs" || k.ozel === "yks")) return "Sınav sonucunu bekliyor";
   if (s.siyaset && s.siyaset.makam !== "uye") return `${MAKAMLAR[s.siyaset.makam].ad} · ${partiAdi(s.siyaset.parti)}`;
   if (s.okul) return s.okul.tur === "universite" ? `Üniversite öğrencisi · ${s.okul.ad}` : s.okul.ad;
+  if (s.is && s.is.vekalet) return `${s.is.ad} (müdüre emanet)`;
   if (s.is) return `${s.is.unvan ? "Kıdemli " : ""}${s.is.ad}${s.is.sube > 1 ? ` (${s.is.sube} şube)` : ""} · ${tl(s, s.is.maas)}/ay`;
   if (s.emekli) return `Emekli · ${tl(s, s.emekliMaas)}/ay`;
   if (s.yas < 6) return "Çocuk";
@@ -787,6 +792,7 @@ function panelAc(tur) {
       ["KPSS", s.kpss ? "Geçti" : "-"],
       ["Sağlık durumu", (s.hastaliklar || []).length ? s.hastaliklar.map(x => `${hastalikBul(x.id).ad}${x.kontrol ? " (kontrol altında)" : ""}`).join(", ") : "Kronik hastalık yok"],
       ["Sigara", s.sigara ? "İçiyor" : "İçmiyor"],
+      ...(s.is && s.is.vekalet ? [["Şirketin", `${s.is.ad}${s.is.sube > 1 ? ` (${s.is.sube} şube)` : ""} · müdüre emanet · ${tl(s, s.is.maas)}/ay kâr payı`]] : []),
       ...(s.siyaset ? [["Siyaset", `${partiAdi(s.siyaset.parti)} · ${MAKAMLAR[s.siyaset.makam].ad} · itibar ${s.siyaset.itibar}`]] : []),
       ["Konut", konut],
       ["Araba / ehliyet", `${s.araba ? "Araba var" : "Araba yok"} · ${s.ehliyet ? "ehliyet var" : "ehliyet yok"}`],

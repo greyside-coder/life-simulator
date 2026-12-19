@@ -79,13 +79,24 @@ const MAKAMLAR = {
   baskan: { ad: "Belediye başkanı", maas: 4.5, yerel: true, tamZaman: true },
   vekil: { ad: "Milletvekili", maas: 5.5, tamZaman: true },
   bakan: { ad: "Bakan", maas: 7, tamZaman: true },
+  cb: { ad: "Cumhurbaşkanı", maas: 9, tamZaman: true },
 };
-const partiAdi = id => (ITTIFAKLAR.find(x => x.id === id) || {}).ad || "?";
+const partiAdi = id => id === "bagimsiz" ? "Bağımsız" : (ITTIFAKLAR.find(x => x.id === id) || {}).ad || "?";
+const bagimsiz = st => st.siyaset && st.siyaset.parti === "bagimsiz";
 
 function makamVer(st, makam) {
   st.siyaset.makam = makam;
   st.siyaset.maas = AYAR.asgariUcret * MAKAMLAR[makam].maas;
-  if (MAKAMLAR[makam].tamZaman && st.is) { log(`${MAKAMLAR[makam].ad} olduğun için ${st.is.ad} işinden ayrıldın.`); isiBirak(st); }
+  if (!MAKAMLAR[makam].tamZaman || !st.is) return;
+  if (st.is.kendi) {
+    // Kendi şirketin elinde kalır; yönetimi bir müdüre bırakırsın, kâr payın biraz azalır
+    if (!st.is.vekalet) { st.is.vekalet = true; st.is.maas *= 0.75; log(`${MAKAMLAR[makam].ad} olduğun için şirketinin yönetimini bir müdüre bıraktın. Şirket senin, kâr payını almaya devam ediyorsun.`); }
+  } else { log(`${MAKAMLAR[makam].ad} olduğun için ${st.is.ad} işinden istifa ettin.`); isiBirak(st); }
+}
+
+// Görev bitince şirketin başına dönersin
+function makamBitti(st) {
+  if (st.is && st.is.vekalet) { st.is.vekalet = false; st.is.maas /= 0.75; log("Şirketinin başına geri döndün."); }
 }
 
 function siyasiKariyerYili(st) {
@@ -98,37 +109,66 @@ function siyasiKariyerYili(st) {
     if (sans(0.12)) st.kuyruk.push({ ozel: "skandal" });
     if (sy.makam === "baskan" && sans(0.35)) { sy.itibar = sinirla(sy.itibar + 5); log(`Belediye başkanı olarak ${sec(["yeni bir park", "bir kütüphane", "bisiklet yolları", "bir aşevi", "yeni otobüs hatları"])} açtın. Kurdeleyi sen kestin.`, "siyaset"); }
     if (sy.makam === "vekil" && sans(0.25)) log(sec(["Mecliste ilk konuşmanı yaptın, elin ayağın titredi.", "Seçim bölgendeki bir yol sorunu için bakanlığa önerge verdin.", "Bir komisyon toplantısı gece yarısına kadar sürdü."]), "siyaset");
+    if (sy.makam === "cb" && sans(0.4)) { const iyi = sans(0.55); sy.itibar = sinirla(sy.itibar + (iyi ? 5 : -7)); log(iyi ? sec(["Yurt dışı ziyaretinde önemli bir anlaşma imzaladın.", "Deprem bölgesine gidip yaraları sardın, halk takdir etti.", "Büyük bir sanayi tesisinin açılışını yaptın."]) : sec(["Bir açıklaman tartışma yarattı, muhalefet tepki gösterdi.", "Ekonomi kötü gidince faturası sana kesildi."]), "siyaset"); }
     if (sy.makam === "bakan" && sans(0.3)) { const iyi = sans(0.5); sy.itibar = sinirla(sy.itibar + (iyi ? 6 : -8)); log(iyi ? "Bakanlığının hazırladığı yasa meclisten geçti, gazeteler övdü." : "Bakanlığın bir kararı sert eleştirildi, istifa çağrıları yapıldı.", "siyaset"); }
   }
 }
 
 function genelSecimAdayligi(st, k) {
   // Önce ülke çapındaki sonuç, sonra senin seçim bölgen
-  const metin = secimSonucuYaz(st, st.siyaset.parti);
+  const metin = secimSonucuYaz(st, bagimsiz(st) ? null : st.siyaset.parti);
   const kazandi = st.hukumet === st.siyaset.parti;
+  if (bagimsiz(st)) {
+    if (sans(sinirla(st.siyaset.itibar / 220, 0.02, 0.45))) { makamVer(st, "vekil"); st.siyaset.itibar = sinirla(st.siyaset.itibar + 15); deg(st, "mutluluk", 20); return `${metin} Ve sürpriz: bağımsız aday olarak meclise girdin! Gazeteler manşetten verdi.`; }
+    makamVer(st, "uye"); makamBitti(st); deg(st, "mutluluk", -6);
+    return `${metin} Bağımsız aday olarak iyi bir oy aldın ama meclise girmeye yetmedi.`;
+  }
   if (sans(sinirla(st.siyaset.itibar / 120 * (kazandi ? 1.2 : 0.8), 0.05, 0.9))) {
     makamVer(st, "vekil"); st.siyaset.itibar = sinirla(st.siyaset.itibar + 10); deg(st, "mutluluk", 15);
     let m = `${metin} Sen de ${partiAdi(st.siyaset.parti)} listesinden milletvekili seçildin!`;
     if (kazandi && st.siyaset.itibar >= 70 && sans(0.4)) { makamVer(st, "bakan"); m += ` Kabine açıklandı: artık ${sec(["Çevre", "Eğitim", "Sağlık", "Ulaştırma", "Tarım", "Gençlik ve Spor", "Aile"])} Bakanısın!`; }
     return m;
   }
-  makamVer(st, "uye"); deg(st, "mutluluk", -8);
+  makamVer(st, "uye"); makamBitti(st); deg(st, "mutluluk", -8);
   return `${metin} Ama senin seçim bölgende oylar yetmedi, meclise giremedin.`;
 }
 
+// Cumhurbaşkanlığı: 40 yaş ve yükseköğrenim şartı, en fazla iki dönem
+const cbAdayOlabilir = st => st.siyaset && st.yas >= 40 && st.diploma === "universite" && (st.siyaset.cbDonem || 0) < 2
+  && (st.siyaset.makam === "cb" || st.siyaset.itibar >= (bagimsiz(st) ? 75 : 70));
+
+function cbAdayligi(st) {
+  const sy = st.siyaset;
+  const metin = secimSonucuYaz(st, bagimsiz(st) ? null : sy.parti);
+  let olas;
+  if (bagimsiz(st)) {
+    const imza = AYAR.asgariUcret * 40;
+    para(st, -imza);
+    if (!sans(0.6)) { makamVer(st, "uye"); makamBitti(st); return `${metin} Bağımsız adaylık için 100 bin imza toplamaya çalıştın (${tl(st, imza)} harcadın) ama süre yetmedi, aday olamadın.`; }
+    olas = sy.itibar / 400;
+  } else olas = sy.itibar / 220 + (st.hukumet === sy.parti ? 0.15 : 0);
+  const ilkTur = rnd(18, 49);
+  if (sans(sinirla(olas, 0.02, 0.7))) {
+    makamVer(st, "cb"); sy.cbDonem = (sy.cbDonem || 0) + 1; sy.itibar = sinirla(sy.itibar + 10); deg(st, "mutluluk", 30);
+    return `${metin} Cumhurbaşkanlığı seçimi ikinci tura kaldı ve ikinci turda %${rnd(50, 54)} oyla kazandın! Artık ${sy.cbDonem === 2 ? "ikinci kez " : ""}Cumhurbaşkanısın.`;
+  }
+  makamVer(st, "uye"); makamBitti(st); deg(st, "mutluluk", -10);
+  return `${metin} Cumhurbaşkanlığı yarışında ilk turda %${ilkTur} oyda kaldın ve kaybettin.`;
+}
+
 function yerelAdaylik(st, makam) {
-  const sans2 = makam === "baskan" ? st.siyaset.itibar / 150 + (st.hukumet === st.siyaset.parti ? 0.05 : 0.1) : st.siyaset.itibar / 90;
+  const sans2 = (makam === "baskan" ? st.siyaset.itibar / 150 + (st.hukumet === st.siyaset.parti ? 0.05 : 0.1) : st.siyaset.itibar / 90) * (bagimsiz(st) ? 0.6 : 1);
   if (sans(sinirla(sans2, 0.05, 0.9))) {
     makamVer(st, makam); st.siyaset.itibar = sinirla(st.siyaset.itibar + 8); deg(st, "mutluluk", 12);
     return makam === "baskan" ? `Seçim gecesi sayım sabaha kadar sürdü ve kazandın! Artık ${bulunma(st.sehir.ad)} belediye başkanısın.` : `${bulunma(st.sehir.ad)} belediye meclis üyesi seçildin.`;
   }
-  makamVer(st, "uye"); deg(st, "mutluluk", -6);
+  makamVer(st, "uye"); makamBitti(st); deg(st, "mutluluk", -6);
   return makam === "baskan" ? "Belediye başkanlığı seçimini kaybettin. Rakibini tebrik ettin." : "Meclis üyeliği için yeterli oyu alamadın.";
 }
 
 function skandalKarari() {
   return { baslik: "Zor bir teklif", metin: "Bir müteahhit, büyük bir ihaleyi ona vermen karşılığında 'hediye' teklif ediyor.", secenekler: [
-    { t: "Kabul et", f: () => { para(s, AYAR.asgariUcret * 25); if (sans(0.35)) { s.siyaset.itibar = 0; makamVer(s, "uye"); para(s, -AYAR.asgariUcret * 30); deg(s, "mutluluk", -25); return "Rüşvet ortaya çıktı! Görevinden alındın, yargılandın ve ağır para cezası aldın."; } return "Hediye kabul edildi, ihale el değiştirdi. Kimse duymadı... şimdilik."; } },
+    { t: "Kabul et", f: () => { para(s, AYAR.asgariUcret * 25); if (sans(0.35)) { s.siyaset.itibar = 0; makamVer(s, "uye"); makamBitti(s); para(s, -AYAR.asgariUcret * 30); deg(s, "mutluluk", -25); return "Rüşvet ortaya çıktı! Görevinden alındın, yargılandın ve ağır para cezası aldın."; } return "Hediye kabul edildi, ihale el değiştirdi. Kimse duymadı... şimdilik."; } },
     { t: "Kibarca reddet", f: () => { s.siyaset.itibar = sinirla(s.siyaset.itibar + 4); return "Teklifi reddettin. Vicdanın rahat."; } },
     { t: "Savcılığa bildir", f: () => { s.siyaset.itibar = sinirla(s.siyaset.itibar + 12); if (sans(0.3)) { deg(s, "mutluluk", -6); return "Müteahhit yakalandı ama güçlü düşmanlar edindin, hakkında karalama kampanyası başladı."; } deg(s, "mutluluk", 6); return "Müteahhit yakalandı. Gazeteler seni 'dürüst siyasetçi' diye yazdı."; } },
   ] };

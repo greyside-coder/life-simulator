@@ -31,7 +31,7 @@ Testlerde ortalama ömür 73 civarı, ölümlerin onda biri 52 yaşından önce,
 
 Kendi işini kurduktan sonra şube açabilir, çalışan alabilir, reklam verebilir ya da işini satabilirsin.
 Siyasete girip bir ittifaka üye olabilir, itibar kazanıp belediye meclis üyeliğine, belediye başkanlığına ve
-milletvekilliğine aday olabilir; iktidara gelen tarafta yeterince itibarın varsa bakan bile olabilirsin.
+milletvekilliğine aday olabilir; iktidara gelen tarafta yeterince itibarın varsa bakan bile olabilirsin. 40 yaşını geçmiş bir üniversite mezunuysan ve itibarın yüksekse Cumhurbaşkanlığına aday olabilirsin (en fazla iki dönem). Partisiz, bağımsız siyaset de mümkün ama daha zor. Görevdeyken kendi şirketin elinde kalır, yönetimini bir müdüre bırakırsın.
 
 ## Aile ve kuşaklar
 
