@@ -22,6 +22,8 @@
   ╚════════════════════════════════════════════════════════════════════════════╝
 ```
 
+> 🇹🇷 **Yeni:** Türkiye'de geçen bir hayatı yıl yıl yaşadığın Türkçe tarayıcı oyunu için [hayat/](hayat/README.md) klasörüne bak.
+
 A terminal-based life simulator written in pure Python. It covers cellular
 automata, fluid dynamics, particle systems, quantum circuits, neural networks,
 ecology, game theory, fractals, and more, all rendered with curses.

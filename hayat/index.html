@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hayat: Türkiye</title>
+<meta name="claude:search" content="Türkçe bir hayat simülasyonu oyunu: Türkiye'de doğup yıl yıl büyüdüğün, okul, LGS, YKS, askerlik, iş, kira, evlilik ve emeklilik kararları verdiğin metin tabanlı bir oyun. Telefona uygun, kırmızı vurgulu sade bir arayüzü, sağlık, mutluluk ve zekâ göstergeleri ve yıllık bir hayat günlüğü var. Text-based life simulator game in Turkish.">
+<style>
+  :root {
+    --bg: #f6f1ea; --kart: #fffdf9; --yazi: #2b2622; --soluk: #7a6f66; --cizgi: #e6ddd2;
+    --kirmizi: #c8102e; --kirmizi2: #a50d26; --yesil: #2f8f5b; --sari: #d69a1c; --mavi: #2f6fb0;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--yazi);
+    font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  button { font: inherit; cursor: pointer; }
+  [hidden] { display: none !important; }
+  .kap { max-width: 540px; margin: 0 auto; height: 100%; display: flex; flex-direction: column; }
+
+  /* Başlangıç */
+  #baslangic { justify-content: center; padding: 24px; gap: 14px; }
+  .logo { text-align: center; }
+  .logo h1 { margin: 0; font-size: 2.4rem; letter-spacing: -0.5px; }
+  .logo h1 span { color: var(--kirmizi); }
+  .logo p { margin: 6px 0 0; color: var(--soluk); }
+  .form { background: var(--kart); border: 1px solid var(--cizgi); border-radius: 16px; padding: 18px; display: grid; gap: 12px; }
+  .form label { display: grid; gap: 4px; font-size: .9rem; color: var(--soluk); }
+  .form input, .form select { font: inherit; padding: 10px 12px; border: 1px solid var(--cizgi); border-radius: 10px; background: #fff; color: var(--yazi); }
+  .btn { border: 0; border-radius: 12px; padding: 14px; font-weight: 600; }
+  .btn.ana { background: var(--kirmizi); color: #fff; }
+  .btn.ana:active { background: var(--kirmizi2); }
+  .btn.ikinci { background: var(--kart); border: 1px solid var(--cizgi); color: var(--yazi); }
+
+  /* Oyun */
+  header { background: var(--kart); border-bottom: 1px solid var(--cizgi); padding: 12px 14px 10px; }
+  .ust { display: flex; align-items: center; gap: 12px; }
+  #avatar { font-size: 2.4rem; line-height: 1; }
+  .kim { flex: 1; min-width: 0; }
+  #isim { font-weight: 700; font-size: 1.1rem; }
+  #altBilgi, #durum { font-size: .85rem; color: var(--soluk); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .para { font-weight: 700; color: var(--yesil); text-align: right; font-size: .95rem; }
+  .para.eksi { color: var(--kirmizi); }
+  #menuBtn { background: none; border: 0; font-size: 1.3rem; color: var(--soluk); padding: 4px; }
+  .barlar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+  .bar small { display: flex; justify-content: space-between; font-size: .75rem; color: var(--soluk); }
+  .ray { height: 8px; background: var(--cizgi); border-radius: 6px; overflow: hidden; margin-top: 3px; }
+  .dolgu { height: 100%; transition: width .4s; }
+  .dolgu.iyi { background: var(--yesil); } .dolgu.orta { background: var(--sari); } .dolgu.dusuk { background: var(--kirmizi); }
+
+  #gunluk { flex: 1; overflow-y: auto; padding: 8px 14px 16px; }
+  .yasBaslik { margin: 14px 0 4px; font-weight: 700; font-size: .8rem; color: var(--kirmizi); text-transform: uppercase; letter-spacing: .5px; }
+  .satir { padding: 6px 0; border-bottom: 1px dashed var(--cizgi); }
+  .satir.siyaset { color: var(--mavi); }
+  .satir.yatirim { color: var(--soluk); font-size: .9rem; }
+  .satir.iyi { color: var(--yesil); } .satir.kotu { color: var(--kirmizi2); } .satir.onemli { font-weight: 600; }
+
+  footer { display: grid; grid-template-columns: 1fr 1.2fr 1fr; gap: 10px; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); background: var(--kart); border-top: 1px solid var(--cizgi); }
+  footer .btn { padding: 12px 6px; }
+  #ilerle { font-size: 1.15rem; }
+  #ilerle:disabled { background: var(--soluk); }
+
+  /* Karar penceresi ve panel */
+  .perde { position: fixed; inset: 0; background: rgba(30, 20, 15, .45); display: flex; align-items: flex-end; justify-content: center; z-index: 10; }
+  .pencere { background: var(--kart); width: 100%; max-width: 540px; max-height: 85%; overflow-y: auto; border-radius: 18px 18px 0 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); animation: yukari .2s ease-out; }
+  @keyframes yukari { from { transform: translateY(40px); } to { transform: none; } }
+  .pencere h2 { margin: 0 0 6px; font-size: 1.2rem; }
+  .pencere p, .pencere .metin { margin: 0 0 12px; }
+  .secenekler { display: grid; gap: 8px; }
+  .secenek { text-align: left; padding: 13px 14px; border-radius: 12px; border: 1px solid var(--cizgi); background: #fff; color: var(--yazi); }
+  .secenek:active { background: #fbeff0; border-color: var(--kirmizi); }
+  .secenek.ana { background: var(--kirmizi); color: #fff; text-align: center; font-weight: 600; }
+  .panelUst { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  #panelKapat { background: none; border: 0; font-size: 1.4rem; color: var(--soluk); }
+  .aktiviteler { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .aktivite { display: flex; align-items: center; gap: 8px; padding: 12px 10px; border: 1px solid var(--cizgi); border-radius: 12px; background: #fff; color: var(--yazi); text-align: left; font-size: .92rem; }
+  .aktivite span { font-size: 1.3rem; }
+  .aktivite:disabled { opacity: .4; }
+  .ipucu { font-size: .8rem; color: var(--soluk); margin-top: 10px; }
+  .hayatim { width: 100%; border-collapse: collapse; font-size: .92rem; }
+  .hayatim th { text-align: left; color: var(--soluk); font-weight: 500; padding: 6px 8px 6px 0; vertical-align: top; width: 40%; }
+  .hayatim td { padding: 6px 0; border-bottom: 1px solid var(--cizgi); }
+  .mezar { text-align: center; background: #efe8df; border-radius: 14px; padding: 14px; margin-bottom: 12px; font-size: 1rem; }
+  .mezar .tas { font-size: 2.6rem; }
+  .puan { font-size: 1.1rem; text-align: center; }
+  .pencere h3 { margin: 14px 0 4px; font-size: 1rem; }
+  .cocukSec small { color: var(--soluk); }
+</style>
+</head>
+<body>
+  <div id="baslangic" class="kap">
+    <div class="logo">
+      <div style="font-size:3rem">🇹🇷</div>
+      <h1>Hayat: <span>Türkiye</span></h1>
+      <p>Doğ, oku, askere git, iş bul, kira öde, evlen... Bakalım hayat seni nereye götürecek?</p>
+    </div>
+    <div class="form">
+      <label>Adın (boş bırakırsan rastgele)
+        <input id="adGir" maxlength="20" placeholder="Örn. Ayşe">
+      </label>
+      <label>Cinsiyet
+        <select id="cinsiyetSec"><option value="">Rastgele</option><option value="kadin">Kadın</option><option value="erkek">Erkek</option></select>
+      </label>
+      <label>Doğduğun şehir
+        <select id="sehirSec"></select>
+      </label>
+      <label>Aile
+        <select id="aileSec"></select>
+      </label>
+      <button id="dog" class="btn ana">Dünyaya gel 👶</button>
+      <button id="devam" class="btn ikinci" hidden>Kaldığın hayata devam et</button>
+    </div>
+  </div>
+
+  <div id="oyun" class="kap" hidden>
+    <header>
+      <div class="ust">
+        <div id="avatar">👶</div>
+        <div class="kim">
+          <div id="isim"></div>
+          <div id="altBilgi"></div>
+          <div id="durum"></div>
+        </div>
+        <div>
+          <div id="para" class="para"></div>
+          <div style="text-align:right"><button id="menuBtn" title="Ana menü (kayıt silinmez)">☰</button></div>
+        </div>
+      </div>
+      <div class="barlar">
+        <div class="bar"><small><span>❤️ Sağlık</span><b id="deger-saglik"></b></small><div class="ray"><div id="bar-saglik" class="dolgu"></div></div></div>
+        <div class="bar"><small><span>😊 Mutluluk</span><b id="deger-mutluluk"></b></small><div class="ray"><div id="bar-mutluluk" class="dolgu"></div></div></div>
+        <div class="bar"><small><span>🧠 Zekâ</span><b id="deger-zeka"></b></small><div class="ray"><div id="bar-zeka" class="dolgu"></div></div></div>
+      </div>
+    </header>
+    <div id="gunluk"></div>
+    <footer>
+      <button id="aktiviteBtn" class="btn ikinci">🎯 Aktivite</button>
+      <button id="ilerle" class="btn ana">＋ Yaş</button>
+      <button id="hayatimBtn" class="btn ikinci">📋 Hayatım</button>
+    </footer>
+  </div>
+
+  <div id="modal" class="perde" hidden>
+    <div class="pencere">
+      <h2 id="modalBaslik"></h2>
+      <div id="modalMetin" class="metin"></div>
+      <div id="modalSecenekler" class="secenekler"></div>
+    </div>
+  </div>
+
+  <div id="panel" class="perde" hidden>
+    <div class="pencere">
+      <div class="panelUst"><h2 id="panelBaslik"></h2><button id="panelKapat">✕</button></div>
+      <div id="panelIcerik"></div>
+    </div>
+  </div>
+
+  <script src="veri.js"></script>
+  <script src="olaylar.js"></script>
+  <script src="siyaset.js"></script>
+  <script src="nesil.js"></script>
+  <script src="saglik.js"></script>
+  <script src="yatirim.js"></script>
+  <script src="oyun.js"></script>
+</body>
+</html>
